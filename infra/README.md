@@ -26,4 +26,4 @@ infra/
 - 脚本内禁止出现真实密码/密钥：模板用占位符，执行时从环境变量注入（`MY_HUB_DB_PASSWORD`、`MY_HUB_REDIS_PASSWORD` 等，见根 `AGENTS.md`）；执行输出不回显密码。
 - 所有脚本幂等可重跑；本机手改实例配置必须回写本目录模板，保持仓库为唯一事实源。
 - 详细规范：`docs/standards/01-mysql-设计规范.md`（MY-25）、`docs/standards/02-redis-设计规范.md`（RD-21）。
-- 当前状态：目录约定已定，脚本随 M1（存储与骨架）落地。
+- 使用方法：先设置 `MYSQL_ROOT_PASSWORD` / `MY_HUB_DB_USER` / `MY_HUB_DB_PASSWORD` / `MY_HUB_REDIS_PASSWORD`（见根 `.env.example`），再执行 `infra/mysql/provision.ps1` 与 `infra/redis/provision.ps1`；脚本自带 `verify.ps1` 隔离验收。
