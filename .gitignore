@@ -34,6 +34,8 @@ venv/
 *.egg-info/
 .gradle/
 *.class
+*.hprof
+*.iml
 
 # 日志与临时文件
 *.log
