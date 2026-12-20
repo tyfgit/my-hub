@@ -1,0 +1,11 @@
+{
+  "name": "@my-hub/tokens",
+  "version": "0.1.0",
+  "private": true,
+  "description": "my-hub 三端共享设计令牌（唯一事实来源）",
+  "main": "tokens.json",
+  "exports": {
+    ".": "./tokens.json",
+    "./tokens.json": "./tokens.json"
+  }
+}
