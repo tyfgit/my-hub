@@ -17,6 +17,8 @@ infra/
 │   ├── start-redis.ps1.tpl         # 启动脚本模板（RedisService.exe run）
 │   ├── stop-redis.ps1.tpl          # 停止脚本模板
 │   └── verify.ps1                  # NOAUTH 拒绝 / PING / 隔离读写验收
+├── dev/
+│   └── run-api.ps1                 # 本地启动后端：把仓库根 .env 读入进程环境（不回显值）后执行 mvnw spring-boot:run
 └── （后续）ci/ docker/ deploy/
 ```
 
@@ -27,3 +29,4 @@ infra/
 - 所有脚本幂等可重跑；本机手改实例配置必须回写本目录模板，保持仓库为唯一事实源。
 - 详细规范：`docs/standards/01-mysql-设计规范.md`（MY-25）、`docs/standards/02-redis-设计规范.md`（RD-21）。
 - 使用方法：先设置 `MYSQL_ROOT_PASSWORD` / `MY_HUB_DB_USER` / `MY_HUB_DB_PASSWORD` / `MY_HUB_REDIS_PASSWORD`（见根 `.env.example`），再执行 `infra/mysql/provision.ps1` 与 `infra/redis/provision.ps1`；脚本自带 `verify.ps1` 隔离验收。
+- 本地启动后端：填好根目录 `.env` 后执行 `pwsh -File infra/dev/run-api.ps1`（首次启动由 Flyway 自动执行 `services/api/src/main/resources/db/migration/` 下的迁移脚本）。
