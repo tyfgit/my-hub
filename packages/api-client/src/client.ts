@@ -1,0 +1,230 @@
+import { ApiError } from './errors'
+import type { components, paths } from './generated/schema'
+
+export type Schemas = components['schemas']
+export type AuthResponse = Schemas['AuthResponse']
+export type TokenResponse = Schemas['TokenResponse']
+export type UserResponse = Schemas['UserResponse']
+export type SessionResponse = Schemas['SessionResponse']
+export type IdentityResponse = Schemas['IdentityResponse']
+export type ProviderResponse = Schemas['ProviderResponse']
+export type ProvidersResponse = Schemas['ProvidersResponse']
+export type RegisterRequest = Schemas['RegisterRequest']
+export type LoginByPasswordRequest = Schemas['LoginByPasswordRequest']
+export type ChangePasswordRequest = Schemas['ChangePasswordRequest']
+
+type HttpMethod = 'get' | 'post' | 'put' | 'delete' | 'patch'
+
+type Op<P extends keyof paths, M extends HttpMethod> = NonNullable<paths[P][M]>
+
+type ResultOf<OpType> = OpType extends {
+  responses: { 200: { content: { '*/*': infer R } } }
+}
+  ? R
+  : never
+
+type Unwrap<ResultType> = ResultType extends { data?: infer D } ? D : never
+
+type Success<Path extends keyof paths, Method extends HttpMethod> = Unwrap<
+  ResultOf<Op<Path, Method>>
+>
+
+export interface ApiClientOptions {
+  /** 接口前缀，默认空串（同源 /api 由 Vite 代理或网关转发） */
+  baseUrl?: string
+  /** 自定义 fetch（测试/RN 可注入） */
+  fetch?: typeof fetch
+  /** 取当前 accessToken（内存态）；返回空值则不携带 Authorization */
+  getAccessToken?: () => string | null | undefined
+  /** 401 时刷新令牌；返回 true 表示已拿到新 accessToken，可重放一次原请求 */
+  refreshAccessToken?: () => Promise<boolean>
+  /** 刷新失败后的回调（清理状态、跳转登录） */
+  onAuthFailure?: () => void
+}
+
+interface RequestOptions {
+  method?: HttpMethod
+  body?: unknown
+  query?: Record<string, unknown>
+  signal?: AbortSignal
+  /** 是否携带 Bearer；默认 true */
+  auth?: boolean
+  /** 是否在 401 时尝试刷新并重放；默认 true */
+  refreshOn401?: boolean
+}
+
+function buildQuery(query?: Record<string, unknown>): string {
+  if (!query) return ''
+  const params = new URLSearchParams()
+  for (const [key, value] of Object.entries(query)) {
+    if (value === undefined || value === null) continue
+    params.set(key, String(value))
+  }
+  const qs = params.toString()
+  return qs ? `?${qs}` : ''
+}
+
+function isResultEnvelope(value: unknown): value is {
+  code: string
+  message?: string
+  data?: unknown
+  traceId?: string
+} {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'code' in value &&
+    typeof (value as { code: unknown }).code === 'string'
+  )
+}
+
+export class ApiClient {
+  private readonly baseUrl: string
+  private readonly fetchImpl: typeof fetch
+  private readonly getAccessToken?: () => string | null | undefined
+  private readonly refreshAccessToken?: () => Promise<boolean>
+  private readonly onAuthFailure?: () => void
+
+  constructor(options: ApiClientOptions = {}) {
+    this.baseUrl = options.baseUrl ?? ''
+    this.fetchImpl = options.fetch ?? globalThis.fetch.bind(globalThis)
+    this.getAccessToken = options.getAccessToken
+    this.refreshAccessToken = options.refreshAccessToken
+    this.onAuthFailure = options.onAuthFailure
+  }
+
+  /** 通用请求：统一注入 Bearer、解包 Result、映射错误、401 刷新重放一次 */
+  async request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+    const { method = 'get', body, query, signal, auth = true, refreshOn401 = true } = options
+
+    const attempt = async (): Promise<Response> => {
+      const headers: Record<string, string> = { Accept: 'application/json' }
+      if (body !== undefined) headers['Content-Type'] = 'application/json'
+      if (auth) {
+        const token = this.getAccessToken?.()
+        if (token) headers.Authorization = `Bearer ${token}`
+      }
+      return this.fetchImpl(`${this.baseUrl}${path}${buildQuery(query)}`, {
+        method: method.toUpperCase(),
+        headers,
+        body: body === undefined ? undefined : JSON.stringify(body),
+        signal,
+      })
+    }
+
+    let response = await attempt()
+
+    if (response.status === 401 && auth && refreshOn401 && this.refreshAccessToken) {
+      let refreshed = false
+      try {
+        refreshed = await this.refreshAccessToken()
+      } catch {
+        refreshed = false
+      }
+      if (refreshed) {
+        response = await attempt()
+      } else {
+        this.onAuthFailure?.()
+      }
+    } else if (response.status === 401 && auth && refreshOn401) {
+      this.onAuthFailure?.()
+    }
+
+    const retryAfterHeader = response.headers.get('Retry-After')
+    const retryAfterSeconds = retryAfterHeader ? Number(retryAfterHeader) : undefined
+
+    let payload: unknown
+    const text = await response.text()
+    if (text) {
+      try {
+        payload = JSON.parse(text)
+      } catch {
+        payload = undefined
+      }
+    }
+
+    if (!response.ok) {
+      const envelope = isResultEnvelope(payload) ? payload : undefined
+      throw new ApiError({
+        code: envelope?.code ?? `HTTP_${response.status}`,
+        message: envelope?.message ?? `请求失败（HTTP ${response.status}）`,
+        httpStatus: response.status,
+        traceId: envelope?.traceId,
+        retryAfterSeconds: Number.isFinite(retryAfterSeconds) ? retryAfterSeconds : undefined,
+      })
+    }
+
+    if (isResultEnvelope(payload)) {
+      if (payload.code !== '0') {
+        throw new ApiError({
+          code: payload.code,
+          message: payload.message ?? '请求失败',
+          httpStatus: response.status,
+          traceId: payload.traceId,
+        })
+      }
+      return payload.data as T
+    }
+
+    return payload as T
+  }
+
+  readonly auth = {
+    getProviders: () =>
+      this.request<Success<'/api/v1/auth/providers', 'get'>>('/api/v1/auth/providers', {
+        auth: false,
+        refreshOn401: false,
+      }),
+
+    register: (body: RegisterRequest) =>
+      this.request<Success<'/api/v1/auth/register', 'post'>>('/api/v1/auth/register', {
+        method: 'post',
+        body,
+        auth: false,
+        refreshOn401: false,
+      }),
+
+    loginPassword: (body: LoginByPasswordRequest) =>
+      this.request<Success<'/api/v1/auth/login/password', 'post'>>('/api/v1/auth/login/password', {
+        method: 'post',
+        body,
+        auth: false,
+        refreshOn401: false,
+      }),
+
+    refresh: (refreshToken: string) =>
+      this.request<Success<'/api/v1/auth/refresh', 'post'>>('/api/v1/auth/refresh', {
+        method: 'post',
+        body: { refreshToken },
+        auth: false,
+        refreshOn401: false,
+      }),
+
+    logout: () => this.request<Success<'/api/v1/auth/logout', 'post'>>('/api/v1/auth/logout', { method: 'post' }),
+  }
+
+  readonly me = {
+    get: () => this.request<Success<'/api/v1/me', 'get'>>('/api/v1/me'),
+
+    listIdentities: () =>
+      this.request<Success<'/api/v1/me/identities', 'get'>>('/api/v1/me/identities'),
+
+    changePassword: (body: ChangePasswordRequest) =>
+      this.request<Success<'/api/v1/me/password', 'put'>>('/api/v1/me/password', {
+        method: 'put',
+        body,
+      }),
+
+    listSessions: () => this.request<Success<'/api/v1/me/sessions', 'get'>>('/api/v1/me/sessions'),
+
+    revokeSession: (clientType: string) =>
+      this.request<Success<'/api/v1/me/sessions/{clientType}', 'delete'>>(
+        `/api/v1/me/sessions/${encodeURIComponent(clientType)}`,
+        { method: 'delete' },
+      ),
+  }
+}
+
+export function createApiClient(options: ApiClientOptions = {}): ApiClient {
+  return new ApiClient(options)
+}

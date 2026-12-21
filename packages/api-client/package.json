@@ -1,0 +1,20 @@
+{
+  "name": "@my-hub/api-client",
+  "version": "0.1.0",
+  "private": true,
+  "description": "my-hub 三端共享 API SDK：基于 OpenAPI 生成的类型 + 统一鉴权/错误处理运行时",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "generate": "openapi-typescript ./openapi.json -o ./src/generated/schema.d.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.9.1",
+    "typescript": "~5.9.2"
+  }
+}
