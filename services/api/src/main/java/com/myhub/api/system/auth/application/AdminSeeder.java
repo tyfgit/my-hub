@@ -15,6 +15,7 @@ import org.springframework.stereotype.Component;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * 初始超级管理员启动种子：读取 HUB_ADMIN_USERNAME / HUB_ADMIN_PASSWORD，
@@ -68,14 +69,26 @@ public class AdminSeeder implements ApplicationRunner {
 		catch (BusinessException ex) {
 			throw new IllegalStateException("初始管理员配置不合法：" + ex.getMessage());
 		}
-		if (userFacade.findByProvider("password", username).isPresent()) {
-			log.info("initial admin already exists, skip seeding");
+		RoleFacade.RoleView role = roleFacade.findRoleByCode(SUPER_ADMIN_CODE)
+			.orElseThrow(() -> new IllegalStateException("缺少内置角色种子 " + SUPER_ADMIN_CODE));
+		Optional<UserFacade.UserAccount> existing = userFacade.findByProvider("password", username);
+		if (existing.isPresent()) {
+			// 已存在则跳过建号、不覆盖密码；但补齐超管角色（幂等）
+			Long userId = existing.get().id();
+			List<Long> roleIds = roleFacade.findRoleIdsByUserId(userId);
+			if (roleIds.contains(role.id())) {
+				log.info("initial admin already exists, skip seeding");
+			}
+			else {
+				List<Long> merged = new java.util.ArrayList<>(roleIds);
+				merged.add(role.id());
+				roleFacade.assignRolesToUser(userId, merged);
+				log.info("initial admin already exists, super admin role ensured");
+			}
 			return;
 		}
 		UserFacade.UserAccount user = userFacade.createUser(new UserFacade.CreateUserCommand("超级管理员", "password",
 				username, passwordEncoder.encode(rawPassword), LocalDateTime.now(clock)));
-		RoleFacade.RoleView role = roleFacade.findRoleByCode(SUPER_ADMIN_CODE)
-			.orElseThrow(() -> new IllegalStateException("缺少内置角色种子 " + SUPER_ADMIN_CODE));
 		boolean changed = roleFacade.assignRolesToUser(user.id(), List.of(role.id()));
 		log.info("initial admin created: id={}, roleAssigned={}", user.id(), changed);
 	}

@@ -7,6 +7,8 @@ import com.myhub.api.system.role.domain.Role;
 import com.myhub.api.system.role.domain.RoleRepository;
 import com.myhub.api.system.role.domain.RoleStatus;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Repository;
@@ -50,6 +52,9 @@ public class RoleRepositoryImpl implements RoleRepository {
 		return jpa.findByCodeAndDeleted(code, 0L).map(RoleRepositoryImpl::toDomain);
 	}
 
+	@PersistenceContext
+	private EntityManager entityManager;
+
 	@Override
 	public Role insert(Role role) {
 		RoleJpaEntity entity = new RoleJpaEntity();
@@ -60,9 +65,10 @@ public class RoleRepositoryImpl implements RoleRepository {
 		entity.setBuiltin((byte) (role.builtin() ? 1 : 0));
 		entity.setStatus((byte) role.status().code());
 		entity.setRemark(role.remark());
-		entity.setVersion(0);
 		entity.setDeleted(0L);
-		return toDomain(jpa.saveAndFlush(entity));
+		entityManager.persist(entity);
+		entityManager.flush();
+		return toDomain(entity);
 	}
 
 	@Override

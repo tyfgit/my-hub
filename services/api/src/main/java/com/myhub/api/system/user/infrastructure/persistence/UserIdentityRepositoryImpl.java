@@ -4,6 +4,8 @@ import com.myhub.api.system.user.domain.IdentityProvider;
 import com.myhub.api.system.user.domain.UserIdentity;
 import com.myhub.api.system.user.domain.UserIdentityRepository;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import org.springframework.stereotype.Repository;
 
 import java.time.Clock;
@@ -46,6 +48,9 @@ public class UserIdentityRepositoryImpl implements UserIdentityRepository {
 		return jpa.findByUserIdAndDeletedOrderByCreatedAtAsc(userId, 0L).stream().map(this::toDomain).toList();
 	}
 
+	@PersistenceContext
+	private EntityManager entityManager;
+
 	@Override
 	public UserIdentity insert(UserIdentity identity) {
 		UserIdentityJpaEntity entity = new UserIdentityJpaEntity();
@@ -55,9 +60,10 @@ public class UserIdentityRepositoryImpl implements UserIdentityRepository {
 		entity.setProviderUid(identity.providerUid());
 		entity.setCredential(identity.credential());
 		entity.setVerifiedAt(identity.verifiedAt());
-		entity.setVersion(0);
 		entity.setDeleted(0L);
-		return toDomain(jpa.saveAndFlush(entity));
+		entityManager.persist(entity);
+		entityManager.flush();
+		return toDomain(entity);
 	}
 
 	@Override

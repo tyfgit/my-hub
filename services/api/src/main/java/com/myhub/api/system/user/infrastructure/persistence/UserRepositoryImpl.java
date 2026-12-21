@@ -7,6 +7,8 @@ import com.myhub.api.system.user.domain.User;
 import com.myhub.api.system.user.domain.UserRepository;
 import com.myhub.api.system.user.domain.UserStatus;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Repository;
@@ -35,6 +37,9 @@ public class UserRepositoryImpl implements UserRepository {
 		return jpa.findByIdAndDeleted(id, (byte) 0).map(this::toDomain);
 	}
 
+	@PersistenceContext
+	private EntityManager entityManager;
+
 	@Override
 	public User insert(User user) {
 		UserJpaEntity entity = new UserJpaEntity();
@@ -43,9 +48,11 @@ public class UserRepositoryImpl implements UserRepository {
 		entity.setAvatarUrl(user.avatarUrl());
 		entity.setStatus((byte) user.status().code());
 		entity.setPermVersion(user.permVersion());
-		entity.setVersion(0);
 		entity.setDeleted((byte) 0);
-		return toDomain(jpa.saveAndFlush(entity));
+		// 应用侧雪花 ID 非空，save() 会走 merge 并把 version=0 视作已存在行导致乐观锁失败，故用 persist
+		entityManager.persist(entity);
+		entityManager.flush();
+		return toDomain(entity);
 	}
 
 	@Override

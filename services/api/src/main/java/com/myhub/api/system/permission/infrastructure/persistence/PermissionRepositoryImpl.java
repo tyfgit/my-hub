@@ -6,6 +6,8 @@ import com.myhub.api.system.permission.domain.Permission;
 import com.myhub.api.system.permission.domain.PermissionRepository;
 import com.myhub.api.system.permission.domain.PermissionType;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import org.springframework.stereotype.Repository;
 
 import java.time.Clock;
@@ -52,6 +54,9 @@ public class PermissionRepositoryImpl implements PermissionRepository {
 		return jpa.findByDeletedOrderByParentIdAscSortAscIdAsc(0L).stream().map(PermissionRepositoryImpl::toDomain).toList();
 	}
 
+	@PersistenceContext
+	private EntityManager entityManager;
+
 	@Override
 	public Permission insert(Permission permission) {
 		PermissionJpaEntity entity = new PermissionJpaEntity();
@@ -65,9 +70,10 @@ public class PermissionRepositoryImpl implements PermissionRepository {
 		entity.setIcon(permission.icon());
 		entity.setSort(permission.sort());
 		entity.setStatus((byte) (permission.enabled() ? 0 : 1));
-		entity.setVersion(0);
 		entity.setDeleted(0L);
-		return toDomain(jpa.saveAndFlush(entity));
+		entityManager.persist(entity);
+		entityManager.flush();
+		return toDomain(entity);
 	}
 
 	@Override
