@@ -23,6 +23,8 @@ public record LoginLog(Long id, Long userId, String usernameMasked, String actio
 
 	public static final String ACTION_UNBIND = "UNBIND";
 
+	public static final String ACTION_ADMIN_CHANGE = "ADMIN_CHANGE";
+
 	public static final String RESULT_SUCCESS = "SUCCESS";
 
 	public static final String RESULT_FAILURE = "FAILURE";

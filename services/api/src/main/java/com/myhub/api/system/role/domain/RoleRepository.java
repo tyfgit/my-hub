@@ -23,6 +23,11 @@ public interface RoleRepository {
 
 	void softDelete(Long id);
 
+	/**
+	 * 全部未删除角色，按创建时间升序（角色选项/下拉用）。
+	 */
+	List<Role> findAllOrdered();
+
 	PageResult<Role> search(String keyword, RoleStatus status, int page, int size);
 
 }

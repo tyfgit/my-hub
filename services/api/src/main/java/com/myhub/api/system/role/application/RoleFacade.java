@@ -2,8 +2,11 @@ package com.myhub.api.system.role.application;
 
 import com.myhub.api.common.BusinessException;
 import com.myhub.api.common.ErrorCode;
+import com.myhub.api.common.PageResult;
+import com.myhub.api.common.SnowflakeIdGenerator;
 import com.myhub.api.system.role.domain.Role;
 import com.myhub.api.system.role.domain.RoleRepository;
+import com.myhub.api.system.role.domain.RoleStatus;
 import com.myhub.api.system.role.domain.UserRoleRepository;
 
 import org.springframework.stereotype.Service;
@@ -31,9 +34,13 @@ public class RoleFacade {
 
 	private final UserRoleRepository userRoleRepository;
 
-	public RoleFacade(RoleRepository roleRepository, UserRoleRepository userRoleRepository) {
+	private final SnowflakeIdGenerator idGenerator;
+
+	public RoleFacade(RoleRepository roleRepository, UserRoleRepository userRoleRepository,
+			SnowflakeIdGenerator idGenerator) {
 		this.roleRepository = roleRepository;
 		this.userRoleRepository = userRoleRepository;
+		this.idGenerator = idGenerator;
 	}
 
 	@Transactional(readOnly = true)
@@ -95,6 +102,118 @@ public class RoleFacade {
 	@Transactional(readOnly = true)
 	public long countUsersByRoleId(Long roleId) {
 		return userRoleRepository.countByRoleId(roleId);
+	}
+
+	@Transactional(readOnly = true)
+	public List<Long> findUserIdsByRoleId(Long roleId) {
+		return userRoleRepository.findUserIdsByRoleId(roleId);
+	}
+
+	@Transactional(readOnly = true)
+	public PageResult<RoleView> searchRoles(String keyword, String statusCode, int page, int size) {
+		RoleStatus status = parseStatus(statusCode);
+		PageResult<Role> result = roleRepository.search(keyword, status, page, size);
+		return PageResult.of(result.list().stream().map(RoleFacade::toView).toList(), result.total(),
+				result.page(), result.size());
+	}
+
+	@Transactional(readOnly = true)
+	public List<RoleView> listRoles() {
+		return roleRepository.findAllOrdered().stream().map(RoleFacade::toView).toList();
+	}
+
+	/**
+	 * 创建角色：编码大写归一、唯一；新角色默认启用、非内置。
+	 */
+	@Transactional
+	public RoleView createRole(String code, String name, int dataScope, String remark) {
+		String normalizedCode = code == null ? "" : code.trim();
+		if (!normalizedCode.matches(ROLE_CODE_REGEX)) {
+			throw new BusinessException(ErrorCode.BAD_REQUEST, "角色编码需为 2–64 位大写字母、数字或下划线，且以字母开头");
+		}
+		if (roleRepository.findByCode(normalizedCode).isPresent()) {
+			throw new BusinessException(ErrorCode.ROLE_CODE_TAKEN);
+		}
+		Role role = new Role(idGenerator.nextId(), normalizedCode, requireName(name), validateDataScope(dataScope),
+				false, RoleStatus.ENABLED, blankToNull(remark), null);
+		return toView(roleRepository.insert(role));
+	}
+
+	/**
+	 * 编辑角色（内置角色不可修改）；编码创建后不可变更。
+	 */
+	@Transactional
+	public RoleView updateRole(Long roleId, String name, int dataScope, String statusCode, String remark) {
+		Role existing = roleRepository.findById(roleId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.ROLE_NOT_FOUND));
+		if (existing.builtin()) {
+			throw new BusinessException(ErrorCode.BUILTIN_ROLE);
+		}
+		RoleStatus status = parseStatus(statusCode);
+		roleRepository.update(roleId, requireName(name), validateDataScope(dataScope), status, blankToNull(remark));
+		return toView(roleRepository.findById(roleId).orElseThrow(() -> new BusinessException(ErrorCode.ROLE_NOT_FOUND)));
+	}
+
+	/**
+	 * 删除角色：内置角色与仍被用户引用的角色不可删除。
+	 */
+	@Transactional
+	public void deleteRole(Long roleId) {
+		Role existing = roleRepository.findById(roleId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.ROLE_NOT_FOUND));
+		if (existing.builtin()) {
+			throw new BusinessException(ErrorCode.BUILTIN_ROLE);
+		}
+		if (userRoleRepository.countByRoleId(roleId) > 0) {
+			throw new BusinessException(ErrorCode.ROLE_IN_USE);
+		}
+		roleRepository.softDelete(roleId);
+	}
+
+	private static final String ROLE_CODE_REGEX = "^[A-Z][A-Z0-9_]{1,63}$";
+
+	private static String requireName(String name) {
+		if (name == null || name.isBlank()) {
+			throw new BusinessException(ErrorCode.BAD_REQUEST, "角色名称不能为空");
+		}
+		String trimmed = name.trim();
+		if (trimmed.length() > 64) {
+			throw new BusinessException(ErrorCode.BAD_REQUEST, "角色名称不能超过 64 个字符");
+		}
+		return trimmed;
+	}
+
+	private static int validateDataScope(int dataScope) {
+		if (dataScope < 1 || dataScope > 9) {
+			throw new BusinessException(ErrorCode.BAD_REQUEST, "数据范围取值不合法");
+		}
+		return dataScope;
+	}
+
+	private static RoleStatus parseStatus(String statusCode) {
+		if (statusCode == null || statusCode.isBlank()) {
+			return null;
+		}
+		try {
+			return RoleStatus.valueOf(statusCode);
+		}
+		catch (IllegalArgumentException ex) {
+			throw new BusinessException(ErrorCode.BAD_REQUEST, "角色状态取值不合法");
+		}
+	}
+
+	private static String blankToNull(String value) {
+		if (value == null) {
+			return null;
+		}
+		String trimmed = value.trim();
+		if (trimmed.isEmpty()) {
+			return null;
+		}
+		if (trimmed.length() > 255) {
+			throw new BusinessException(ErrorCode.BAD_REQUEST, "备注不能超过 255 个字符");
+		}
+		return trimmed;
 	}
 
 	private static RoleView toView(Role role) {

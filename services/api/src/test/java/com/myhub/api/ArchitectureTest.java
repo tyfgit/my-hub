@@ -22,7 +22,7 @@ class ArchitectureTest {
 
 	private static final String BUSINESS = "com.myhub.api.system..";
 
-	private static final Set<String> MODULES = Set.of("user", "role", "permission", "auth");
+	private static final Set<String> MODULES = Set.of("user", "role", "permission", "auth", "admin");
 
 	private static JavaClasses classes;
 

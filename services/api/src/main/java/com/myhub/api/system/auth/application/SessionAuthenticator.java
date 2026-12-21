@@ -1,5 +1,7 @@
 package com.myhub.api.system.auth.application;
 
+import com.myhub.api.system.auth.domain.PermissionCacheEntry;
+import com.myhub.api.system.auth.domain.PermissionCacheStore;
 import com.myhub.api.system.auth.domain.SessionInfo;
 import com.myhub.api.system.auth.domain.SessionStore;
 import com.myhub.api.system.permission.application.PermissionFacade;
@@ -14,7 +16,10 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * 会话认证：按 access token 读取 Redis 会话 → 校验用户状态 → 计算权限码（带权限版本失效）。
+ * 会话认证：按 access token 读取 Redis 会话 → 校验用户状态 → 计算权限码（权限缓存 + 版本失效）。
+ * <p>
+ * 权限缓存键 {@code hub:perm:user:{userId}} 带 perm_version：权限/角色/用户角色变更时递增版本号，
+ * 会话校验发现版本落后即重新装载权限，做到变更后下一次请求即时生效。
  */
 @Service
 public class SessionAuthenticator {
@@ -34,13 +39,16 @@ public class SessionAuthenticator {
 
 	private final TokenService tokenService;
 
+	private final PermissionCacheStore permissionCacheStore;
+
 	public SessionAuthenticator(SessionStore sessionStore, UserFacade userFacade, RoleFacade roleFacade,
-			PermissionFacade permissionFacade, TokenService tokenService) {
+			PermissionFacade permissionFacade, TokenService tokenService, PermissionCacheStore permissionCacheStore) {
 		this.sessionStore = sessionStore;
 		this.userFacade = userFacade;
 		this.roleFacade = roleFacade;
 		this.permissionFacade = permissionFacade;
 		this.tokenService = tokenService;
+		this.permissionCacheStore = permissionCacheStore;
 	}
 
 	public Optional<AuthenticatedUser> authenticate(String accessToken) {
@@ -63,16 +71,38 @@ public class SessionAuthenticator {
 			session = session.withPermVersion(user.permVersion());
 			tokenService.updateSessionPermVersion(session, user.permVersion());
 		}
-		Set<String> permissions = permissionsOf(user.id());
+		Set<String> permissions = permissionsOf(user.id(), user.permVersion());
 		String username = usernameOf(user.id());
 		return Optional.of(new AuthenticatedUser(user.id(), username, session.clientType(), user.permVersion(),
 				permissions, accessToken));
 	}
 
 	/**
-	 * 权限码集合：超级管理员拥有全部已启用权限；普通用户为已启用角色权限并集。
+	 * 权限码集合（先查带版本号的缓存；未命中或版本落后则回源重算并写入缓存）。
 	 */
 	public Set<String> permissionsOf(Long userId) {
+		return userFacade.findById(userId)
+			.map(user -> permissionsOf(user.id(), user.permVersion()))
+			.orElse(Set.of());
+	}
+
+	/**
+	 * 按指定权限版本读取/重算权限码集合。
+	 */
+	public Set<String> permissionsOf(Long userId, long permVersion) {
+		Optional<PermissionCacheEntry> cached = permissionCacheStore.find(userId);
+		if (cached.isPresent() && cached.get().version() == permVersion) {
+			return cached.get().permissions();
+		}
+		Set<String> permissions = computePermissions(userId);
+		permissionCacheStore.save(userId, permVersion, permissions);
+		return permissions;
+	}
+
+	/**
+	 * 权限码计算：超级管理员拥有全部已启用权限；普通用户为已启用角色权限并集。
+	 */
+	private Set<String> computePermissions(Long userId) {
 		if (roleFacade.isSuperAdmin(userId)) {
 			return permissionFacade.findAllEnabledCodes();
 		}

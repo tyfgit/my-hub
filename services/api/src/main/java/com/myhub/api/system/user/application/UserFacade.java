@@ -182,6 +182,14 @@ public class UserFacade {
 	}
 
 	/**
+	 * 权限树变更后递增全部用户的权限版本，令所有会话即时重新装载权限。
+	 */
+	@Transactional
+	public long bumpAllPermissionVersions() {
+		return userRepository.incrementAllPermissionVersions();
+	}
+
+	/**
 	 * 逻辑删除用户及其全部登录身份（角色分配由调用方同步解除）。
 	 */
 	@Transactional

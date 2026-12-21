@@ -3,6 +3,7 @@ package com.myhub.api.system.user.infrastructure.persistence;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -31,5 +32,12 @@ public interface UserJpaRepository extends JpaRepository<UserJpaEntity, Long> {
 			""")
 	Page<UserJpaEntity> search(@Param("status") Byte status, @Param("kwPrefix") String kwPrefix,
 			@Param("kwExact") String kwExact, Pageable pageable);
+
+	/**
+	 * 权限树变更后全量递增权限版本，使所有会话的权限缓存失效。
+	 */
+	@Modifying(clearAutomatically = true, flushAutomatically = true)
+	@Query("update UserJpaEntity u set u.permVersion = u.permVersion + 1 where u.deleted = 0")
+	int incrementAllPermissionVersions();
 
 }

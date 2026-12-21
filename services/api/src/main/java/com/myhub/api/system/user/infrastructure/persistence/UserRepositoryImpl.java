@@ -81,6 +81,11 @@ public class UserRepositoryImpl implements UserRepository {
 	}
 
 	@Override
+	public long incrementAllPermissionVersions() {
+		return jpa.incrementAllPermissionVersions();
+	}
+
+	@Override
 	public void softDelete(Long userId) {
 		load(userId).setDeleted((byte) 1);
 	}

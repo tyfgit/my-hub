@@ -32,6 +32,8 @@ public interface RoleJpaRepository extends JpaRepository<RoleJpaEntity, Long> {
 			""")
 	Page<RoleJpaEntity> search(@Param("status") Byte status, @Param("kwPrefix") String kwPrefix, Pageable pageable);
 
+	List<RoleJpaEntity> findByDeletedOrderByCreatedAtAscIdAsc(Long deleted);
+
 	@Modifying
 	@Query("update RoleJpaEntity r set r.deleted = r.id, r.updatedAt = :now where r.id = :id and r.deleted = 0")
 	int softDeleteById(@Param("id") Long id, @Param("now") LocalDateTime now);

@@ -25,6 +25,11 @@ public interface UserRepository {
 	 */
 	long incrementPermissionVersion(Long userId);
 
+	/**
+	 * 递增全部未删除用户的权限版本号（权限树变更后调用），返回受影响行数。
+	 */
+	long incrementAllPermissionVersions();
+
 	void softDelete(Long userId);
 
 	long countAll();

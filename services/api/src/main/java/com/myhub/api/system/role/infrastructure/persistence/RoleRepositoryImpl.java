@@ -87,6 +87,11 @@ public class RoleRepositoryImpl implements RoleRepository {
 	}
 
 	@Override
+	public List<Role> findAllOrdered() {
+		return jpa.findByDeletedOrderByCreatedAtAscIdAsc(0L).stream().map(RoleRepositoryImpl::toDomain).toList();
+	}
+
+	@Override
 	public PageResult<Role> search(String keyword, RoleStatus status, int page, int size) {
 		int p = PageResult.normalizePage(page);
 		int s = PageResult.normalizeSize(size);
