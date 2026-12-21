@@ -2,6 +2,13 @@ export { createApiClient, ApiClient } from './client'
 export type {
   ApiClientOptions,
   AuthResponse,
+  BindIdentityRequest,
+  BindOAuthRequest,
+  LoginByCodeRequest,
+  LoginByOAuthRequest,
+  OAuthAuthorizeUrlResponse,
+  SendCodeRequest,
+  UnbindIdentityRequest,
   AssignPermissionsRequest,
   AssignRolesRequest,
   ChangePasswordRequest,

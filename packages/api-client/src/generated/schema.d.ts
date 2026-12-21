@@ -208,6 +208,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/identities/oauth/{provider}/bind": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 绑定第三方账号
+         * @description 回调 code + state 完成绑定；state 必须由当前用户发起
+         */
+        post: operations["bindOAuth"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/identities/bind": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 绑定邮箱 / 手机号
+         * @description 需先调用 /auth/code/send（scene=bind）并传入验证码
+         */
+        post: operations["bind"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/register": {
         parameters: {
             query?: never;
@@ -282,6 +322,66 @@ export interface paths {
          * @description 成功返回 access/refresh 令牌与用户信息；连续失败 5 次锁定 15 分钟
          */
         post: operations["loginByPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/login/oauth/{provider}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * OAuth 回调登录
+         * @description 校验一次性 state → code 换资料 → 登录；未绑定且开启 auto-create 时自动建号
+         */
+        post: operations["loginByOAuth"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/login/code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 验证码登录
+         * @description 邮箱 / 手机号验证码登录；未启用时返回 A0104；开启自动建号时首次登录自动创建账号
+         */
+        post: operations["loginByCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/code/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 发送验证码
+         * @description 渠道 email / sms；scene=login 匿名可调，scene=bind/unbind 需携带 Bearer 令牌
+         */
+        post: operations["sendCode"];
         delete?: never;
         options?: never;
         head?: never;
@@ -408,6 +508,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/identities/oauth/{provider}/authorize-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 获取 OAuth 绑定授权地址
+         * @description 为当前用户发起第三方绑定，返回一次性 state 与授权 URL
+         */
+        get: operations["oauthAuthorizeUrl"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/providers": {
         parameters: {
             query?: never;
@@ -420,6 +540,26 @@ export interface paths {
          * @description 返回已启用的登录方式与注册开关，登录页据此动态渲染入口
          */
         get: operations["providers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/oauth/{provider}/authorize-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 获取 OAuth 授权地址
+         * @description provider=wechat|qq；返回一次性 state（Redis 5 分钟）与授权页 URL
+         */
+        get: operations["authorizeUrl"];
         put?: never;
         post?: never;
         delete?: never;
@@ -479,6 +619,26 @@ export interface paths {
          * @description 删除该端 Redis 会话并吊销该端刷新令牌
          */
         delete: operations["removeSession"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/identities/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * 解绑登录方式
+         * @description 邮箱/手机号需带请求体 {channel, code}（scene=unbind）；至少保留一种登录方式
+         */
+        delete: operations["unbind"];
         options?: never;
         head?: never;
         patch?: never;
@@ -711,6 +871,47 @@ export interface components {
             /** @description 备注 */
             remark?: string;
         };
+        /** @description OAuth 绑定请求 */
+        BindOAuthRequest: {
+            /** @description 第三方返回的授权码 */
+            code?: string;
+            /** @description 发起绑定时创建的一次性 state */
+            state?: string;
+        };
+        /** @description 绑定方式（展示值已脱敏） */
+        IdentityResponse: {
+            /** @description 绑定 ID（字符串化） */
+            id?: string;
+            /** @description provider：password/email/phone/wechat/qq */
+            provider?: string;
+            /** @description 脱敏后的展示值 */
+            displayValue?: string;
+            /**
+             * Format: date-time
+             * @description 验证时间
+             */
+            verifiedAt?: string;
+            /**
+             * Format: date-time
+             * @description 绑定时间
+             */
+            createdAt?: string;
+        };
+        ResultIdentityResponse: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["IdentityResponse"];
+            traceId?: string;
+        };
+        /** @description 绑定登录方式请求（邮箱 / 手机号） */
+        BindIdentityRequest: {
+            /** @description 渠道：email / sms */
+            channel: string;
+            /** @description 目标邮箱或手机号 */
+            target: string;
+            /** @description 验证码（scene=bind） */
+            code: string;
+        };
         /** @description 账号密码注册请求 */
         RegisterRequest: {
             /** @description 用户名：4–32 位小写字母、数字或下划线 */
@@ -775,6 +976,35 @@ export interface components {
             password: string;
             /** @description 客户端类型：ADMIN / WEB / MOBILE，默认 WEB */
             clientType?: string;
+        };
+        /** @description 第三方 OAuth 回调登录请求 */
+        LoginByOAuthRequest: {
+            /** @description 第三方返回的授权码 */
+            code: string;
+            /** @description 发起授权时创建的一次性 state */
+            state: string;
+            /** @description 客户端类型：ADMIN / WEB / MOBILE，默认取 state 中记录的值 */
+            clientType?: string;
+        };
+        /** @description 验证码登录请求 */
+        LoginByCodeRequest: {
+            /** @description 渠道：email / sms */
+            channel: string;
+            /** @description 邮箱地址或手机号 */
+            target: string;
+            /** @description 6 位验证码 */
+            code: string;
+            /** @description 客户端类型：ADMIN / WEB / MOBILE，默认 WEB */
+            clientType?: string;
+        };
+        /** @description 发送验证码请求 */
+        SendCodeRequest: {
+            /** @description 渠道：email / sms */
+            channel: string;
+            /** @description 邮箱地址或手机号 */
+            target: string;
+            /** @description 场景：login（默认）/ bind / unbind；bind 与 unbind 需已登录并携带 Bearer 令牌 */
+            scene?: string;
         };
         PageResultUserAdminResponse: {
             list?: components["schemas"]["UserAdminResponse"][];
@@ -926,29 +1156,25 @@ export interface components {
             /** @description 是否为当前会话 */
             current?: boolean;
         };
-        /** @description 绑定方式（展示值已脱敏） */
-        IdentityResponse: {
-            /** @description 绑定 ID（字符串化） */
-            id?: string;
-            /** @description provider：password/email/phone/wechat/qq */
-            provider?: string;
-            /** @description 脱敏后的展示值 */
-            displayValue?: string;
-            /**
-             * Format: date-time
-             * @description 验证时间
-             */
-            verifiedAt?: string;
-            /**
-             * Format: date-time
-             * @description 绑定时间
-             */
-            createdAt?: string;
-        };
         ResultListIdentityResponse: {
             code?: string;
             message?: string;
             data?: components["schemas"]["IdentityResponse"][];
+            traceId?: string;
+        };
+        /** @description OAuth 授权地址 */
+        OAuthAuthorizeUrlResponse: {
+            /** @description provider：wechat / qq */
+            provider?: string;
+            /** @description 跳转授权页的完整 URL */
+            url?: string;
+            /** @description 一次性 state（5 分钟有效） */
+            state?: string;
+        };
+        ResultOAuthAuthorizeUrlResponse: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["OAuthAuthorizeUrlResponse"];
             traceId?: string;
         };
         /** @description 登录方式 */
@@ -980,6 +1206,13 @@ export interface components {
                 [key: string]: unknown;
             };
             traceId?: string;
+        };
+        /** @description 解绑登录方式请求：邮箱/手机号需提供原渠道验证码（scene=unbind），密码/OAuth 可为空 */
+        UnbindIdentityRequest: {
+            /** @description 渠道：email / sms（解绑邮箱/手机号时必填） */
+            channel?: string;
+            /** @description 验证码（scene=unbind） */
+            code?: string;
         };
     };
     responses: never;
@@ -1402,6 +1635,56 @@ export interface operations {
             };
         };
     };
+    bindOAuth: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                provider: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BindOAuthRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ResultIdentityResponse"];
+                };
+            };
+        };
+    };
+    bind: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BindIdentityRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ResultIdentityResponse"];
+                };
+            };
+        };
+    };
     register: {
         parameters: {
             query?: never;
@@ -1490,6 +1773,80 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ResultAuthResponse"];
+                };
+            };
+        };
+    };
+    loginByOAuth: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                provider: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginByOAuthRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ResultAuthResponse"];
+                };
+            };
+        };
+    };
+    loginByCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginByCodeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ResultAuthResponse"];
+                };
+            };
+        };
+    };
+    sendCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendCodeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ResultVoid"];
                 };
             };
         };
@@ -1621,6 +1978,30 @@ export interface operations {
             };
         };
     };
+    oauthAuthorizeUrl: {
+        parameters: {
+            query?: {
+                redirectUri?: string;
+            };
+            header?: never;
+            path: {
+                provider: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ResultOAuthAuthorizeUrlResponse"];
+                };
+            };
+        };
+    };
     providers: {
         parameters: {
             query?: never;
@@ -1637,6 +2018,31 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ResultProvidersResponse"];
+                };
+            };
+        };
+    };
+    authorizeUrl: {
+        parameters: {
+            query?: {
+                clientType?: string;
+                redirectUri?: string;
+            };
+            header?: never;
+            path: {
+                provider: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ResultOAuthAuthorizeUrlResponse"];
                 };
             };
         };
@@ -1693,6 +2099,32 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ResultVoid"];
+                };
+            };
+        };
+    };
+    unbind: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["UnbindIdentityRequest"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {

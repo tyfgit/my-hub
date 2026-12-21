@@ -11,6 +11,13 @@ export type ProviderResponse = Schemas['ProviderResponse']
 export type ProvidersResponse = Schemas['ProvidersResponse']
 export type RegisterRequest = Schemas['RegisterRequest']
 export type LoginByPasswordRequest = Schemas['LoginByPasswordRequest']
+export type SendCodeRequest = Schemas['SendCodeRequest']
+export type LoginByCodeRequest = Schemas['LoginByCodeRequest']
+export type LoginByOAuthRequest = Schemas['LoginByOAuthRequest']
+export type OAuthAuthorizeUrlResponse = Schemas['OAuthAuthorizeUrlResponse']
+export type BindIdentityRequest = Schemas['BindIdentityRequest']
+export type UnbindIdentityRequest = Schemas['UnbindIdentityRequest']
+export type BindOAuthRequest = Schemas['BindOAuthRequest']
 export type ChangePasswordRequest = Schemas['ChangePasswordRequest']
 export type UserAdminResponse = Schemas['UserAdminResponse']
 export type CreateUserRequest = Schemas['CreateUserRequest']
@@ -217,6 +224,35 @@ export class ApiClient {
       }),
 
     logout: () => this.request<Success<'/api/v1/auth/logout', 'post'>>('/api/v1/auth/logout', { method: 'post' }),
+
+    /** 发送验证码：scene=login 可匿名；scene=bind/unbind 需已登录并携带 Bearer */
+    sendCode: (body: SendCodeRequest) =>
+      this.request<Success<'/api/v1/auth/code/send', 'post'>>('/api/v1/auth/code/send', {
+        method: 'post',
+        body,
+        auth: body.scene === 'bind' || body.scene === 'unbind',
+        refreshOn401: body.scene === 'bind' || body.scene === 'unbind',
+      }),
+
+    loginCode: (body: LoginByCodeRequest) =>
+      this.request<Success<'/api/v1/auth/login/code', 'post'>>('/api/v1/auth/login/code', {
+        method: 'post',
+        body,
+        auth: false,
+        refreshOn401: false,
+      }),
+
+    oauthAuthorizeUrl: (provider: string, query?: { clientType?: string; redirectUri?: string }) =>
+      this.request<Success<'/api/v1/auth/oauth/{provider}/authorize-url', 'get'>>(
+        `/api/v1/auth/oauth/${encodeURIComponent(provider)}/authorize-url`,
+        { query, auth: false, refreshOn401: false },
+      ),
+
+    loginOAuth: (provider: string, body: LoginByOAuthRequest) =>
+      this.request<Success<'/api/v1/auth/login/oauth/{provider}', 'post'>>(
+        `/api/v1/auth/login/oauth/${encodeURIComponent(provider)}`,
+        { method: 'post', body, auth: false, refreshOn401: false },
+      ),
   }
 
   readonly me = {
@@ -237,6 +273,34 @@ export class ApiClient {
       this.request<Success<'/api/v1/me/sessions/{clientType}', 'delete'>>(
         `/api/v1/me/sessions/${encodeURIComponent(clientType)}`,
         { method: 'delete' },
+      ),
+
+    /** 绑定邮箱 / 手机号（需先 /auth/code/send scene=bind） */
+    bindIdentity: (body: BindIdentityRequest) =>
+      this.request<Success<'/api/v1/me/identities/bind', 'post'>>('/api/v1/me/identities/bind', {
+        method: 'post',
+        body,
+      }),
+
+    /** 解绑登录方式：邮箱 / 手机号需带 {channel, code}（scene=unbind） */
+    unbindIdentity: (id: string, body?: UnbindIdentityRequest) =>
+      this.request<Success<'/api/v1/me/identities/{id}', 'delete'>>(
+        `/api/v1/me/identities/${encodeURIComponent(id)}`,
+        { method: 'delete', body },
+      ),
+
+    /** 为当前用户发起第三方 OAuth 绑定：返回一次性 state 与授权 URL */
+    oauthBindAuthorizeUrl: (provider: string, query?: { redirectUri?: string }) =>
+      this.request<Success<'/api/v1/me/identities/oauth/{provider}/authorize-url', 'get'>>(
+        `/api/v1/me/identities/oauth/${encodeURIComponent(provider)}/authorize-url`,
+        { query },
+      ),
+
+    /** 第三方 OAuth 回调绑定 */
+    bindOAuth: (provider: string, body: BindOAuthRequest) =>
+      this.request<Success<'/api/v1/me/identities/oauth/{provider}/bind', 'post'>>(
+        `/api/v1/me/identities/oauth/${encodeURIComponent(provider)}/bind`,
+        { method: 'post', body },
       ),
   }
 
