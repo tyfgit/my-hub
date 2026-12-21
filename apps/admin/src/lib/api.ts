@@ -1,6 +1,23 @@
 import { createApiClient, type AuthResponse } from '@my-hub/api-client'
 import { tokenStore } from './token-store'
 
+export type {
+  AssignPermissionsRequest,
+  AssignRolesRequest,
+  CreateRoleRequest,
+  CreateUserRequest,
+  LoginLogResponse,
+  PermissionNodeResponse,
+  PermissionRequest,
+  PermissionResponse,
+  RoleAdminResponse,
+  RoleDetailResponse,
+  RoleOptionResponse,
+  UpdateRoleRequest,
+  UpdateUserRequest,
+  UserAdminResponse,
+} from '@my-hub/api-client'
+
 let refreshPromise: Promise<boolean> | null = null
 let lastUser: AuthResponse['user'] = undefined
 

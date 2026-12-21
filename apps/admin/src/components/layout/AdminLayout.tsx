@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { Outlet, useNavigate, useRouterState } from '@tanstack/react-router'
 import { KeyRound, LayoutDashboard, LogOut, ScrollText, ShieldCheck, Shield, Users, type LucideIcon } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
 import { cn } from '@/lib/utils'
@@ -12,17 +11,17 @@ interface NavItem {
   label: string
   to: string
   icon: LucideIcon
-  enabled: boolean
+  /** 菜单所需权限码；为空表示登录后即可见 */
+  permission?: string
 }
 
-const OVERVIEW_NAV: NavItem[] = [{ label: '概览', to: '/', icon: LayoutDashboard, enabled: true }]
+const OVERVIEW_NAV: NavItem[] = [{ label: '概览', to: '/', icon: LayoutDashboard }]
 
-/** M3 管理页占位入口：路由就绪后 enabled 改为 true 并补全页面 */
 const MANAGEMENT_NAV: NavItem[] = [
-  { label: '用户管理', to: '/users', icon: Users, enabled: false },
-  { label: '角色管理', to: '/roles', icon: Shield, enabled: false },
-  { label: '权限管理', to: '/permissions', icon: KeyRound, enabled: false },
-  { label: '登录日志', to: '/login-logs', icon: ScrollText, enabled: false },
+  { label: '用户管理', to: '/users', icon: Users, permission: 'system:user:list' },
+  { label: '角色管理', to: '/roles', icon: Shield, permission: 'system:role:list' },
+  { label: '权限管理', to: '/permissions', icon: KeyRound, permission: 'system:permission:list' },
+  { label: '登录日志', to: '/login-logs', icon: ScrollText, permission: 'system:log:list' },
 ]
 
 const ALL_NAV = [...OVERVIEW_NAV, ...MANAGEMENT_NAV]
@@ -33,6 +32,9 @@ export function AdminLayout() {
   const navigate = useNavigate()
   const [loggingOut, setLoggingOut] = useState(false)
 
+  const visibleManagementNav = MANAGEMENT_NAV.filter(
+    (item) => !item.permission || auth.permissions.includes(item.permission),
+  )
   const currentTitle = ALL_NAV.find((item) => item.to === pathname)?.label ?? '后台管理'
   const nickname = auth.user?.nickname || auth.user?.username || '未登录'
   const username = auth.user?.username ?? ''
@@ -64,22 +66,14 @@ export function AdminLayout() {
           {OVERVIEW_NAV.map((item) => (
             <NavLink key={item.to} item={item} />
           ))}
-          <p className="mt-4 mb-1 px-2 text-[11px] font-medium tracking-wide text-muted-foreground">管理</p>
-          {MANAGEMENT_NAV.map((item) => (
-            <div
-              key={item.to}
-              aria-disabled="true"
-              className="flex h-8 items-center justify-between gap-2 rounded-md px-2 text-sm text-muted-foreground/70"
-            >
-              <span className="flex items-center gap-2">
-                <item.icon aria-hidden className="size-4" />
-                {item.label}
-              </span>
-              <Badge variant="outline" className="h-4 px-1 text-[10px] font-normal text-muted-foreground">
-                即将上线
-              </Badge>
-            </div>
-          ))}
+          {visibleManagementNav.length > 0 && (
+            <>
+              <p className="mt-4 mb-1 px-2 text-[11px] font-medium tracking-wide text-muted-foreground">管理</p>
+              {visibleManagementNav.map((item) => (
+                <NavLink key={item.to} item={item} />
+              ))}
+            </>
+          )}
         </nav>
 
         <div className="border-t border-sidebar-border px-4 py-3 text-[11px] leading-relaxed text-muted-foreground">
