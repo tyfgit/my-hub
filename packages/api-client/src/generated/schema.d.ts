@@ -4,6 +4,134 @@
  */
 
 export interface paths {
+    "/api/v1/system/users/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 用户详情 */
+        get: operations["detail"];
+        /** 更新用户资料 */
+        put: operations["update"];
+        post?: never;
+        /**
+         * 删除用户
+         * @description 逻辑删除；不能删除当前登录账号
+         */
+        delete: operations["delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/system/users/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * 启停用户
+         * @description 禁用后即时吊销该用户全部会话
+         */
+        put: operations["updateStatus"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/system/users/{id}/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * 分配用户角色
+         * @description 全量替换；变更后权限即时生效
+         */
+        put: operations["assignRoles"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/system/roles/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 角色详情（含已授权限 ID） */
+        get: operations["detail_1"];
+        /**
+         * 编辑角色
+         * @description 内置角色不可修改；状态变化即时影响该角色下用户权限
+         */
+        put: operations["update_1"];
+        post?: never;
+        /**
+         * 删除角色
+         * @description 内置角色与仍被用户引用的角色不可删除
+         */
+        delete: operations["delete_1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/system/roles/{id}/permissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * 角色授权（全量替换）
+         * @description 更新后该角色下用户权限即时生效
+         */
+        put: operations["assignPermissions"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/system/permissions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** 编辑权限节点 */
+        put: operations["update_2"];
+        post?: never;
+        /**
+         * 删除权限节点
+         * @description 存在子节点或被角色引用时不可删除
+         */
+        delete: operations["delete_2"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/password": {
         parameters: {
             query?: never;
@@ -18,6 +146,62 @@ export interface paths {
          */
         put: operations["changePassword"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/system/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 用户分页列表 */
+        get: operations["list"];
+        put?: never;
+        /** 创建用户 */
+        post: operations["create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/system/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 角色分页列表 */
+        get: operations["list_1"];
+        put?: never;
+        /** 创建角色 */
+        post: operations["create_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/system/permissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 新增权限节点
+         * @description 变更后所有会话权限即时重新装载
+         */
+        post: operations["create_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -98,6 +282,66 @@ export interface paths {
          * @description 成功返回 access/refresh 令牌与用户信息；连续失败 5 次锁定 15 分钟
          */
         post: operations["loginByPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/system/roles/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 角色下拉选项
+         * @description 分配用户角色 / 角色授权页使用
+         */
+        get: operations["options"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/system/permissions/tree": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 权限树
+         * @description 返回全部权限节点（菜单、按钮、接口）的树形结构
+         */
+        get: operations["tree"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/system/login-logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 登录日志分页查询
+         * @description 按时间倒序；可按用户、动作、结果、脱敏用户名关键字过滤
+         */
+        get: operations["list_2"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -200,6 +444,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/system/users/{id}/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * 强制下线
+         * @description 删除该用户全部 Redis 会话并吊销刷新令牌
+         */
+        delete: operations["kick"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/sessions/{clientType}": {
         parameters: {
             query?: never;
@@ -224,6 +488,189 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @description 更新用户资料请求 */
+        UpdateUserRequest: {
+            /** @description 昵称 */
+            nickname: string;
+            /** @description 头像 URL（可选，空表示清除） */
+            avatarUrl?: string;
+        };
+        ResultUserAdminResponse: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["UserAdminResponse"];
+            traceId?: string;
+        };
+        /** @description 用户内嵌角色摘要 */
+        RoleSummaryResponse: {
+            /** @description 角色 ID（字符串化） */
+            id?: string;
+            /** @description 角色编码 */
+            code?: string;
+            /** @description 角色名称 */
+            name?: string;
+            /** @description 是否启用 */
+            enabled?: boolean;
+        };
+        /** @description 后台用户信息 */
+        UserAdminResponse: {
+            /** @description 用户 ID（字符串化） */
+            id?: string;
+            /** @description 用户名（密码身份标识） */
+            username?: string;
+            /** @description 昵称 */
+            nickname?: string;
+            /** @description 头像 URL */
+            avatarUrl?: string;
+            /** @description 状态：NORMAL / DISABLED */
+            status?: string;
+            /** @description 已分配角色 */
+            roles?: components["schemas"]["RoleSummaryResponse"][];
+            /**
+             * Format: date-time
+             * @description 最后登录时间
+             */
+            lastLoginAt?: string;
+            /**
+             * Format: date-time
+             * @description 创建时间
+             */
+            createdAt?: string;
+        };
+        /** @description 启停用户请求 */
+        UpdateUserStatusRequest: {
+            /** @description 目标状态：NORMAL 启用 / DISABLED 禁用 */
+            status: string;
+        };
+        /** @description 分配用户角色请求（全量替换） */
+        AssignRolesRequest: {
+            /** @description 角色 ID 列表（字符串化雪花 ID） */
+            roleIds: string[];
+        };
+        /** @description 编辑角色请求 */
+        UpdateRoleRequest: {
+            /** @description 角色名称 */
+            name: string;
+            /**
+             * Format: int32
+             * @description 数据范围（预留，1–9）
+             */
+            dataScope?: number;
+            /** @description 状态：ENABLED / DISABLED */
+            status: string;
+            /** @description 备注 */
+            remark?: string;
+        };
+        ResultRoleAdminResponse: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["RoleAdminResponse"];
+            traceId?: string;
+        };
+        /** @description 后台角色信息 */
+        RoleAdminResponse: {
+            /** @description 角色 ID（字符串化） */
+            id?: string;
+            /** @description 角色编码 */
+            code?: string;
+            /** @description 角色名称 */
+            name?: string;
+            /**
+             * Format: int32
+             * @description 数据范围（预留）
+             */
+            dataScope?: number;
+            /** @description 是否内置角色 */
+            builtin?: boolean;
+            /** @description 状态：ENABLED / DISABLED */
+            status?: string;
+            /** @description 是否启用 */
+            enabled?: boolean;
+            /** @description 备注 */
+            remark?: string;
+            /**
+             * Format: int64
+             * @description 在用用户数
+             */
+            userCount?: number;
+            /**
+             * Format: date-time
+             * @description 创建时间
+             */
+            createdAt?: string;
+        };
+        /** @description 角色授权请求（全量替换） */
+        AssignPermissionsRequest: {
+            /** @description 权限 ID 列表（字符串化雪花 ID） */
+            permissionIds: string[];
+        };
+        ResultListString: {
+            code?: string;
+            message?: string;
+            data?: string[];
+            traceId?: string;
+        };
+        /** @description 权限维护请求 */
+        PermissionRequest: {
+            /** @description 父级 ID（空或 0 表示根节点） */
+            parentId?: string;
+            /** @description 类型：MENU / BUTTON / API */
+            type: string;
+            /** @description 权限码：小写字母、数字、冒号或连字符 */
+            code: string;
+            /** @description 名称 */
+            name: string;
+            /** @description 路由路径（MENU 用） */
+            path?: string;
+            /** @description 组件标识（MENU 用） */
+            component?: string;
+            /** @description 图标名 */
+            icon?: string;
+            /**
+             * Format: int32
+             * @description 排序值（越小越靠前）
+             */
+            sort?: number;
+            /** @description 是否启用（默认 true） */
+            enabled?: boolean;
+        };
+        /** @description 权限节点 */
+        PermissionResponse: {
+            /** @description 权限 ID（字符串化） */
+            id?: string;
+            /** @description 父级 ID（字符串化，0 表示根） */
+            parentId?: string;
+            /** @description 类型：MENU / BUTTON / API */
+            type?: string;
+            /** @description 权限码 */
+            code?: string;
+            /** @description 名称 */
+            name?: string;
+            /** @description 路由路径 */
+            path?: string;
+            /** @description 组件标识 */
+            component?: string;
+            /** @description 图标名 */
+            icon?: string;
+            /**
+             * Format: int32
+             * @description 排序值
+             */
+            sort?: number;
+            /** @description 是否启用 */
+            enabled?: boolean;
+            /**
+             * Format: date-time
+             * @description 创建时间
+             */
+            createdAt?: string;
+        };
+        ResultPermissionResponse: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["PermissionResponse"];
+            traceId?: string;
+        };
         /** @description 修改密码请求 */
         ChangePasswordRequest: {
             /** @description 原密码 */
@@ -236,6 +683,33 @@ export interface components {
             message?: string;
             data?: unknown;
             traceId?: string;
+        };
+        /** @description 创建用户请求 */
+        CreateUserRequest: {
+            /** @description 用户名：4–32 位小写字母、数字或下划线 */
+            username: string;
+            /** @description 初始密码：8–64 位，需同时包含字母和数字 */
+            password: string;
+            /** @description 昵称（可选，默认同用户名） */
+            nickname?: string;
+            /** @description 头像 URL（可选） */
+            avatarUrl?: string;
+            /** @description 初始角色 ID 列表（字符串化雪花 ID） */
+            roleIds?: string[];
+        };
+        /** @description 创建角色请求 */
+        CreateRoleRequest: {
+            /** @description 角色编码：2–64 位大写字母、数字或下划线 */
+            code: string;
+            /** @description 角色名称 */
+            name: string;
+            /**
+             * Format: int32
+             * @description 数据范围（预留，1–9，默认 1）
+             */
+            dataScope?: number;
+            /** @description 备注 */
+            remark?: string;
         };
         /** @description 账号密码注册请求 */
         RegisterRequest: {
@@ -301,6 +775,126 @@ export interface components {
             password: string;
             /** @description 客户端类型：ADMIN / WEB / MOBILE，默认 WEB */
             clientType?: string;
+        };
+        PageResultUserAdminResponse: {
+            list?: components["schemas"]["UserAdminResponse"][];
+            /** Format: int64 */
+            total?: number;
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+        };
+        ResultPageResultUserAdminResponse: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["PageResultUserAdminResponse"];
+            traceId?: string;
+        };
+        PageResultRoleAdminResponse: {
+            list?: components["schemas"]["RoleAdminResponse"][];
+            /** Format: int64 */
+            total?: number;
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+        };
+        ResultPageResultRoleAdminResponse: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["PageResultRoleAdminResponse"];
+            traceId?: string;
+        };
+        ResultRoleDetailResponse: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["RoleDetailResponse"];
+            traceId?: string;
+        };
+        /** @description 角色详情（含已授权限 ID） */
+        RoleDetailResponse: {
+            /** @description 角色信息 */
+            role?: components["schemas"]["RoleAdminResponse"];
+            /** @description 已授权限 ID 列表（字符串化） */
+            permissionIds?: string[];
+        };
+        ResultListRoleOptionResponse: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["RoleOptionResponse"][];
+            traceId?: string;
+        };
+        /** @description 角色下拉选项 */
+        RoleOptionResponse: {
+            /** @description 角色 ID（字符串化） */
+            id?: string;
+            /** @description 角色编码 */
+            code?: string;
+            /** @description 角色名称 */
+            name?: string;
+            /** @description 是否启用 */
+            enabled?: boolean;
+            /** @description 是否内置角色 */
+            builtin?: boolean;
+        };
+        /** @description 权限树节点 */
+        PermissionNodeResponse: {
+            /** @description 节点信息 */
+            node?: components["schemas"]["PermissionResponse"];
+            /** @description 子节点 */
+            children?: components["schemas"]["PermissionNodeResponse"][];
+        };
+        ResultListPermissionNodeResponse: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["PermissionNodeResponse"][];
+            traceId?: string;
+        };
+        /** @description 登录 / 审计日志 */
+        LoginLogResponse: {
+            /** @description 日志 ID（字符串化） */
+            id?: string;
+            /** @description 用户 ID（字符串化，可空） */
+            userId?: string;
+            /** @description 脱敏后的用户名 */
+            usernameMasked?: string;
+            /** @description 动作 */
+            action?: string;
+            /** @description 登录方式 / 管理对象类型 */
+            loginType?: string;
+            /** @description 客户端类型 */
+            clientType?: string;
+            /** @description IP */
+            ip?: string;
+            /** @description User-Agent */
+            ua?: string;
+            /** @description 结果：SUCCESS / FAILURE */
+            result?: string;
+            /** @description 失败错误码（可空） */
+            failureCode?: string;
+            /** @description 详情 */
+            detail?: string;
+            /**
+             * Format: date-time
+             * @description 发生时间
+             */
+            createdAt?: string;
+        };
+        PageResultLoginLogResponse: {
+            list?: components["schemas"]["LoginLogResponse"][];
+            /** Format: int64 */
+            total?: number;
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+        };
+        ResultPageResultLoginLogResponse: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["PageResultLoginLogResponse"];
+            traceId?: string;
         };
         ResultUserResponse: {
             code?: string;
@@ -396,6 +990,272 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ResultUserAdminResponse"];
+                };
+            };
+        };
+    };
+    update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateUserRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ResultUserAdminResponse"];
+                };
+            };
+        };
+    };
+    delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ResultVoid"];
+                };
+            };
+        };
+    };
+    updateStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateUserStatusRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ResultUserAdminResponse"];
+                };
+            };
+        };
+    };
+    assignRoles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignRolesRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ResultUserAdminResponse"];
+                };
+            };
+        };
+    };
+    detail_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ResultRoleDetailResponse"];
+                };
+            };
+        };
+    };
+    update_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateRoleRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ResultRoleAdminResponse"];
+                };
+            };
+        };
+    };
+    delete_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ResultVoid"];
+                };
+            };
+        };
+    };
+    assignPermissions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignPermissionsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ResultListString"];
+                };
+            };
+        };
+    };
+    update_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PermissionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ResultPermissionResponse"];
+                };
+            };
+        };
+    };
+    delete_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ResultVoid"];
+                };
+            };
+        };
+    };
     changePassword: {
         parameters: {
             query?: never;
@@ -416,6 +1276,128 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ResultVoid"];
+                };
+            };
+        };
+    };
+    list: {
+        parameters: {
+            query?: {
+                keyword?: string;
+                status?: string;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ResultPageResultUserAdminResponse"];
+                };
+            };
+        };
+    };
+    create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateUserRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ResultUserAdminResponse"];
+                };
+            };
+        };
+    };
+    list_1: {
+        parameters: {
+            query?: {
+                keyword?: string;
+                status?: string;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ResultPageResultRoleAdminResponse"];
+                };
+            };
+        };
+    };
+    create_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateRoleRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ResultRoleAdminResponse"];
+                };
+            };
+        };
+    };
+    create_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PermissionRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ResultPermissionResponse"];
                 };
             };
         };
@@ -508,6 +1490,73 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ResultAuthResponse"];
+                };
+            };
+        };
+    };
+    options: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ResultListRoleOptionResponse"];
+                };
+            };
+        };
+    };
+    tree: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ResultListPermissionNodeResponse"];
+                };
+            };
+        };
+    };
+    list_2: {
+        parameters: {
+            query?: {
+                userId?: number;
+                action?: string;
+                result?: string;
+                keyword?: string;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ResultPageResultLoginLogResponse"];
                 };
             };
         };
@@ -608,6 +1657,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ResultMapStringObject"];
+                };
+            };
+        };
+    };
+    kick: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ResultVoid"];
                 };
             };
         };

@@ -12,6 +12,22 @@ export type ProvidersResponse = Schemas['ProvidersResponse']
 export type RegisterRequest = Schemas['RegisterRequest']
 export type LoginByPasswordRequest = Schemas['LoginByPasswordRequest']
 export type ChangePasswordRequest = Schemas['ChangePasswordRequest']
+export type UserAdminResponse = Schemas['UserAdminResponse']
+export type CreateUserRequest = Schemas['CreateUserRequest']
+export type UpdateUserRequest = Schemas['UpdateUserRequest']
+export type UpdateUserStatusRequest = Schemas['UpdateUserStatusRequest']
+export type AssignRolesRequest = Schemas['AssignRolesRequest']
+export type RoleAdminResponse = Schemas['RoleAdminResponse']
+export type RoleOptionResponse = Schemas['RoleOptionResponse']
+export type RoleDetailResponse = Schemas['RoleDetailResponse']
+export type CreateRoleRequest = Schemas['CreateRoleRequest']
+export type UpdateRoleRequest = Schemas['UpdateRoleRequest']
+export type AssignPermissionsRequest = Schemas['AssignPermissionsRequest']
+export type PermissionResponse = Schemas['PermissionResponse']
+export type PermissionNodeResponse = Schemas['PermissionNodeResponse']
+export type PermissionRequest = Schemas['PermissionRequest']
+export type LoginLogResponse = Schemas['LoginLogResponse']
+export type PageResult<T> = { list?: T[]; total?: number; page?: number; size?: number }
 
 type HttpMethod = 'get' | 'post' | 'put' | 'delete' | 'patch'
 
@@ -222,6 +238,126 @@ export class ApiClient {
         `/api/v1/me/sessions/${encodeURIComponent(clientType)}`,
         { method: 'delete' },
       ),
+  }
+
+  readonly system = {
+    users: {
+      list: (query?: { keyword?: string; status?: string; page?: number; size?: number }) =>
+        this.request<Success<'/api/v1/system/users', 'get'>>('/api/v1/system/users', { query }),
+
+      get: (id: string) =>
+        this.request<Success<'/api/v1/system/users/{id}', 'get'>>(
+          `/api/v1/system/users/${encodeURIComponent(id)}`,
+        ),
+
+      create: (body: CreateUserRequest) =>
+        this.request<Success<'/api/v1/system/users', 'post'>>('/api/v1/system/users', {
+          method: 'post',
+          body,
+        }),
+
+      update: (id: string, body: UpdateUserRequest) =>
+        this.request<Success<'/api/v1/system/users/{id}', 'put'>>(
+          `/api/v1/system/users/${encodeURIComponent(id)}`,
+          { method: 'put', body },
+        ),
+
+      updateStatus: (id: string, status: string) =>
+        this.request<Success<'/api/v1/system/users/{id}/status', 'put'>>(
+          `/api/v1/system/users/${encodeURIComponent(id)}/status`,
+          { method: 'put', body: { status } },
+        ),
+
+      assignRoles: (id: string, roleIds: string[]) =>
+        this.request<Success<'/api/v1/system/users/{id}/roles', 'put'>>(
+          `/api/v1/system/users/${encodeURIComponent(id)}/roles`,
+          { method: 'put', body: { roleIds } },
+        ),
+
+      remove: (id: string) =>
+        this.request<Success<'/api/v1/system/users/{id}', 'delete'>>(
+          `/api/v1/system/users/${encodeURIComponent(id)}`,
+          { method: 'delete' },
+        ),
+
+      kick: (id: string) =>
+        this.request<Success<'/api/v1/system/users/{id}/sessions', 'delete'>>(
+          `/api/v1/system/users/${encodeURIComponent(id)}/sessions`,
+          { method: 'delete' },
+        ),
+    },
+
+    roles: {
+      list: (query?: { keyword?: string; status?: string; page?: number; size?: number }) =>
+        this.request<Success<'/api/v1/system/roles', 'get'>>('/api/v1/system/roles', { query }),
+
+      options: () =>
+        this.request<Success<'/api/v1/system/roles/options', 'get'>>('/api/v1/system/roles/options'),
+
+      get: (id: string) =>
+        this.request<Success<'/api/v1/system/roles/{id}', 'get'>>(
+          `/api/v1/system/roles/${encodeURIComponent(id)}`,
+        ),
+
+      create: (body: CreateRoleRequest) =>
+        this.request<Success<'/api/v1/system/roles', 'post'>>('/api/v1/system/roles', {
+          method: 'post',
+          body,
+        }),
+
+      update: (id: string, body: UpdateRoleRequest) =>
+        this.request<Success<'/api/v1/system/roles/{id}', 'put'>>(
+          `/api/v1/system/roles/${encodeURIComponent(id)}`,
+          { method: 'put', body },
+        ),
+
+      remove: (id: string) =>
+        this.request<Success<'/api/v1/system/roles/{id}', 'delete'>>(
+          `/api/v1/system/roles/${encodeURIComponent(id)}`,
+          { method: 'delete' },
+        ),
+
+      assignPermissions: (id: string, permissionIds: string[]) =>
+        this.request<Success<'/api/v1/system/roles/{id}/permissions', 'put'>>(
+          `/api/v1/system/roles/${encodeURIComponent(id)}/permissions`,
+          { method: 'put', body: { permissionIds } },
+        ),
+    },
+
+    permissions: {
+      tree: () =>
+        this.request<Success<'/api/v1/system/permissions/tree', 'get'>>('/api/v1/system/permissions/tree'),
+
+      create: (body: PermissionRequest) =>
+        this.request<Success<'/api/v1/system/permissions', 'post'>>('/api/v1/system/permissions', {
+          method: 'post',
+          body,
+        }),
+
+      update: (id: string, body: PermissionRequest) =>
+        this.request<Success<'/api/v1/system/permissions/{id}', 'put'>>(
+          `/api/v1/system/permissions/${encodeURIComponent(id)}`,
+          { method: 'put', body },
+        ),
+
+      remove: (id: string) =>
+        this.request<Success<'/api/v1/system/permissions/{id}', 'delete'>>(
+          `/api/v1/system/permissions/${encodeURIComponent(id)}`,
+          { method: 'delete' },
+        ),
+    },
+
+    loginLogs: {
+      list: (query?: {
+        userId?: string
+        action?: string
+        result?: string
+        keyword?: string
+        page?: number
+        size?: number
+      }) =>
+        this.request<Success<'/api/v1/system/login-logs', 'get'>>('/api/v1/system/login-logs', { query }),
+    },
   }
 }
 
