@@ -190,6 +190,12 @@ importers:
 
   apps/web:
     dependencies:
+      '@my-hub/api-client':
+        specifier: workspace:*
+        version: link:../../packages/api-client
+      '@tanstack/react-query':
+        specifier: ^5.108.9
+        version: 5.108.9(@types/react@19.3.4)(react@19.3.1)
       motion:
         specifier: ^15.0.3
         version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)

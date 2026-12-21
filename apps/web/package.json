@@ -10,6 +10,8 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@my-hub/api-client": "workspace:*",
+    "@tanstack/react-query": "^5.108.9",
     "motion": "^15.0.3",
     "next": "16.5.3",
     "react": "19.3.1",
