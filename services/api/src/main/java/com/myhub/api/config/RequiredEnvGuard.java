@@ -14,8 +14,9 @@ import java.util.List;
 @Configuration
 public class RequiredEnvGuard {
 
+	/** P0 必需变量：MySQL、Redis 与初始管理员（其余扩展 Provider 变量仅在启用时校验）。 */
 	private static final List<String> REQUIRED_ENV = List.of("MY_HUB_DB_USER", "MY_HUB_DB_PASSWORD",
-			"MY_HUB_REDIS_PASSWORD");
+			"MY_HUB_REDIS_PASSWORD", "HUB_ADMIN_USERNAME", "HUB_ADMIN_PASSWORD");
 
 	@Bean
 	static BeanFactoryPostProcessor requiredEnvPostProcessor(Environment env) {

@@ -28,6 +28,14 @@ public class GlobalExceptionHandler {
 
 	private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
+	@ExceptionHandler(RateLimitException.class)
+	public ResponseEntity<Result<Void>> handleRateLimit(RateLimitException ex) {
+		ErrorCode ec = ex.errorCode();
+		return ResponseEntity.status(ec.httpStatus())
+			.header("Retry-After", String.valueOf(ex.retryAfterSeconds()))
+			.body(Result.fail(ec, ex.getMessage()));
+	}
+
 	@ExceptionHandler(BusinessException.class)
 	public ResponseEntity<Result<Void>> handleBusiness(BusinessException ex) {
 		ErrorCode ec = ex.errorCode();

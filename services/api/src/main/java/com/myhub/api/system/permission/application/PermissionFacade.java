@@ -53,6 +53,16 @@ public class PermissionFacade {
 			.collect(Collectors.toCollection(LinkedHashSet::new));
 	}
 
+	/** 全部已启用权限编码（超级管理员拥有全部权限用）。 */
+	@Transactional(readOnly = true)
+	public Set<String> findAllEnabledCodes() {
+		return permissionRepository.findAllOrdered()
+			.stream()
+			.filter(Permission::enabled)
+			.map(Permission::code)
+			.collect(Collectors.toCollection(LinkedHashSet::new));
+	}
+
 	@Transactional(readOnly = true)
 	public List<PermissionView> findByIds(Collection<Long> ids) {
 		return permissionRepository.findByIds(ids).stream().map(PermissionFacade::toView).toList();
