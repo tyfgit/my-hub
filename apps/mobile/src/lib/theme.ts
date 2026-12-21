@@ -1,6 +1,25 @@
+import { useEffect, useState } from 'react';
+import { Appearance } from 'react-native';
+
 import tokens from '../../../../packages/tokens/tokens.json';
 
 export type ColorScheme = 'light' | 'dark';
+
+/**
+ * 跟随系统外观的颜色模式。
+ * 首次渲染固定返回 light，保证与 SSR/首屏一致，避免 hydration 不一致导致的颜色错乱；
+ * 挂载后再切换到真实系统模式并监听变化。
+ */
+export function useAppColorScheme(): ColorScheme {
+  const [scheme, setScheme] = useState<ColorScheme>('light');
+  useEffect(() => {
+    const sync = (next: string | null | undefined) => setScheme(next === 'dark' ? 'dark' : 'light');
+    sync(Appearance.getColorScheme());
+    const subscription = Appearance.addChangeListener(({ colorScheme }) => sync(colorScheme));
+    return () => subscription.remove();
+  }, []);
+  return scheme;
+}
 
 export const palette = tokens.color;
 export const typography = tokens.typography;

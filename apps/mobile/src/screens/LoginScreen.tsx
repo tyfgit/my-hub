@@ -7,14 +7,13 @@ import {
   Text,
   TextInput,
   View,
-  useColorScheme,
 } from 'react-native';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import type { AuthResponse, ProvidersResponse } from '@my-hub/api-client';
 import { describeAuthError } from '@/lib/errors';
 import { api } from '@/lib/session';
-import { colorsOf, mobileRadius, typography } from '@/lib/theme';
+import { colorsOf, mobileRadius, typography, useAppColorScheme } from '@/lib/theme';
 
 type LoginMode = 'password' | 'email-code' | 'sms-code';
 
@@ -29,7 +28,7 @@ interface LoginScreenProps {
 }
 
 export function LoginScreen({ onAuthed }: LoginScreenProps) {
-  const scheme = useColorScheme();
+  const scheme = useAppColorScheme();
   const c = colorsOf(scheme);
   const [providers, setProviders] = useState<ProvidersResponse | null>(null);
   const [providersError, setProvidersError] = useState<string | null>(null);

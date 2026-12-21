@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { StatusBar } from 'expo-status-bar';
 import type { AuthResponse, UserResponse } from '@my-hub/api-client';
 import { AccountScreen } from '@/screens/AccountScreen';
 import { LoginScreen } from '@/screens/LoginScreen';
@@ -29,14 +28,9 @@ export default function HomeScreen() {
     setAuthenticated(false);
   };
 
-  return (
-    <>
-      <StatusBar style="auto" />
-      {authenticated ? (
-        <AccountScreen user={user} onLogout={() => void handleLogout()} />
-      ) : (
-        <LoginScreen onAuthed={handleAuthed} />
-      )}
-    </>
+  return authenticated ? (
+    <AccountScreen user={user} onLogout={() => void handleLogout()} />
+  ) : (
+    <LoginScreen onAuthed={handleAuthed} />
   );
 }

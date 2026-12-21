@@ -8,14 +8,13 @@ import {
   Text,
   TextInput,
   View,
-  useColorScheme,
 } from 'react-native';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import type { IdentityResponse, ProvidersResponse, UserResponse } from '@my-hub/api-client';
 import { describeAuthError } from '@/lib/errors';
 import { api } from '@/lib/session';
-import { colorsOf, mobileRadius, typography } from '@/lib/theme';
+import { colorsOf, mobileRadius, typography, useAppColorScheme } from '@/lib/theme';
 
 const PROVIDER_LABEL: Record<string, string> = {
   password: '账号密码',
@@ -31,7 +30,7 @@ interface AccountScreenProps {
 }
 
 export function AccountScreen({ user, onLogout }: AccountScreenProps) {
-  const scheme = useColorScheme();
+  const scheme = useAppColorScheme();
   const c = colorsOf(scheme);
   const [identities, setIdentities] = useState<IdentityResponse[]>([]);
   const [providers, setProviders] = useState<ProvidersResponse | null>(null);
