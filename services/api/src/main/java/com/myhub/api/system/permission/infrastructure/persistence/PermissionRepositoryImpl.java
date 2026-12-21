@@ -64,7 +64,7 @@ public class PermissionRepositoryImpl implements PermissionRepository {
 		entity.setComponent(permission.component());
 		entity.setIcon(permission.icon());
 		entity.setSort(permission.sort());
-		entity.setStatus((byte) (permission.enabled() ? 1 : 0));
+		entity.setStatus((byte) (permission.enabled() ? 0 : 1));
 		entity.setVersion(0);
 		entity.setDeleted(0L);
 		return toDomain(jpa.saveAndFlush(entity));
@@ -83,7 +83,7 @@ public class PermissionRepositoryImpl implements PermissionRepository {
 		entity.setComponent(component);
 		entity.setIcon(icon);
 		entity.setSort(sort);
-		entity.setStatus((byte) (enabled ? 1 : 0));
+		entity.setStatus((byte) (enabled ? 0 : 1));
 	}
 
 	@Override
@@ -100,7 +100,7 @@ public class PermissionRepositoryImpl implements PermissionRepository {
 	private static Permission toDomain(PermissionJpaEntity e) {
 		return new Permission(e.getId(), e.getParentId(), PermissionType.fromCode(e.getType()), e.getCode(),
 				e.getName(), e.getPath(), e.getComponent(), e.getIcon(), e.getSort() == null ? 0 : e.getSort(),
-				e.getStatus() != null && e.getStatus() == 1, e.getCreatedAt());
+				e.getStatus() != null && e.getStatus() == 0, e.getCreatedAt());
 	}
 
 }

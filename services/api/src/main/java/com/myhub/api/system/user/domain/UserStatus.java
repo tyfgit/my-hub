@@ -1,11 +1,11 @@
 package com.myhub.api.system.user.domain;
 
 /**
- * 用户状态：1 正常，0 禁用。
+ * 用户状态：0 正常，1 禁用（与产品方案一致）。
  */
 public enum UserStatus {
 
-	NORMAL(1), DISABLED(0);
+	NORMAL(0), DISABLED(1);
 
 	private final int code;
 

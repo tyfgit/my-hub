@@ -10,7 +10,7 @@ CREATE TABLE sys_user (
     id            BIGINT UNSIGNED NOT NULL COMMENT '雪花ID',
     nickname      VARCHAR(64)     NOT NULL COMMENT '昵称',
     avatar_url    VARCHAR(512)    NULL     COMMENT '头像地址',
-    status        TINYINT         NOT NULL DEFAULT 1 COMMENT '状态：1 正常 0 禁用',
+    status        TINYINT         NOT NULL DEFAULT 0 COMMENT '状态：0 正常 1 禁用',
     perm_version  BIGINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '权限版本号：权限变更递增，用于会话/缓存失效',
     last_login_at DATETIME(3)     NULL     COMMENT '最后登录时间',
     version       INT             NOT NULL DEFAULT 0 COMMENT '乐观锁版本号',

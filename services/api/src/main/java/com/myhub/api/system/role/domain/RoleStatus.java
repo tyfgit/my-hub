@@ -1,11 +1,11 @@
 package com.myhub.api.system.role.domain;
 
 /**
- * 角色状态：1 启用，0 停用。
+ * 角色状态：0 启用，1 停用（与产品方案一致）。
  */
 public enum RoleStatus {
 
-	ENABLED(1), DISABLED(0);
+	ENABLED(0), DISABLED(1);
 
 	private final int code;
 
