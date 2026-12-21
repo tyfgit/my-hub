@@ -3,7 +3,7 @@ import type { AuthResponse, UserResponse } from '@my-hub/api-client'
 import { api, refreshSession, takeLastRefreshedUser } from '@/lib/api'
 import { queryClient } from '@/lib/query-client'
 import { tokenStore } from '@/lib/token-store'
-import { AuthContext, type AuthContextValue, type AuthStatus, type LoginInput, type RegisterInput } from './AuthContext'
+import { AuthContext, type AuthContextValue, type AuthStatus, type CodeLoginInput, type LoginInput, type RegisterInput } from './AuthContext'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<AuthStatus>('restoring')
@@ -88,6 +88,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [applyAuth],
   )
 
+  const loginByCode = useCallback(
+    async (input: CodeLoginInput) => {
+      const result = await api.auth.loginCode({
+        channel: input.channel,
+        target: input.target.trim(),
+        code: input.code.trim(),
+        clientType: 'ADMIN',
+      })
+      await applyAuth(result)
+    },
+    [applyAuth],
+  )
+
+  const loginByOAuth = useCallback(
+    async (provider: string, code: string, state: string) => {
+      const result = await api.auth.loginOAuth(provider, { code, state, clientType: 'ADMIN' })
+      await applyAuth(result)
+    },
+    [applyAuth],
+  )
+
   const register = useCallback(
     async (input: RegisterInput) => {
       const nickname = input.nickname?.trim()
@@ -124,11 +145,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       permissions: user?.permissions ?? [],
       login,
+      loginByCode,
+      loginByOAuth,
       register,
       logout,
       reloadUser,
     }),
-    [status, user, login, register, logout, reloadUser],
+    [status, user, login, loginByCode, loginByOAuth, register, logout, reloadUser],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

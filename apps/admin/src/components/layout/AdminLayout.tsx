@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Outlet, useNavigate, useRouterState } from '@tanstack/react-router'
-import { KeyRound, LayoutDashboard, LogOut, ScrollText, ShieldCheck, Shield, Users, type LucideIcon } from 'lucide-react'
+import { KeyRound, LayoutDashboard, LogOut, ScrollText, ShieldCheck, Shield, UserCog, Users, type LucideIcon } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
@@ -15,7 +15,10 @@ interface NavItem {
   permission?: string
 }
 
-const OVERVIEW_NAV: NavItem[] = [{ label: '概览', to: '/', icon: LayoutDashboard }]
+const OVERVIEW_NAV: NavItem[] = [
+  { label: '概览', to: '/', icon: LayoutDashboard },
+  { label: '账号设置', to: '/account', icon: UserCog },
+]
 
 const MANAGEMENT_NAV: NavItem[] = [
   { label: '用户管理', to: '/users', icon: Users, permission: 'system:user:list' },

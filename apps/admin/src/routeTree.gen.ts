@@ -13,10 +13,12 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
+import { Route as AppAccountRouteImport } from './routes/_app/account'
 import { Route as AppLoginLogsRouteImport } from './routes/_app/login-logs'
 import { Route as AppPermissionsRouteImport } from './routes/_app/permissions'
 import { Route as AppRolesRouteImport } from './routes/_app/roles'
 import { Route as AppUsersRouteImport } from './routes/_app/users'
+import { Route as OauthCallbackRouteImport } from './routes/oauth.callback'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -35,6 +37,11 @@ const RegisterRoute = RegisterRouteImport.update({
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAccountRoute = AppAccountRouteImport.update({
+  id: '/account',
+  path: '/account',
   getParentRoute: () => AppRoute,
 } as any)
 const AppLoginLogsRoute = AppLoginLogsRouteImport.update({
@@ -57,23 +64,32 @@ const AppUsersRoute = AppUsersRouteImport.update({
   path: '/users',
   getParentRoute: () => AppRoute,
 } as any)
+const OauthCallbackRoute = OauthCallbackRouteImport.update({
+  id: '/oauth/callback',
+  path: '/oauth/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
+  '/account': typeof AppAccountRoute
   '/login-logs': typeof AppLoginLogsRoute
   '/permissions': typeof AppPermissionsRoute
   '/roles': typeof AppRolesRoute
   '/users': typeof AppUsersRoute
+  '/oauth/callback': typeof OauthCallbackRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
+  '/account': typeof AppAccountRoute
   '/login-logs': typeof AppLoginLogsRoute
   '/permissions': typeof AppPermissionsRoute
   '/roles': typeof AppRolesRoute
   '/users': typeof AppUsersRoute
+  '/oauth/callback': typeof OauthCallbackRoute
   '/': typeof AppIndexRoute
 }
 export interface FileRoutesById {
@@ -81,10 +97,12 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
+  '/_app/account': typeof AppAccountRoute
   '/_app/login-logs': typeof AppLoginLogsRoute
   '/_app/permissions': typeof AppPermissionsRoute
   '/_app/roles': typeof AppRolesRoute
   '/_app/users': typeof AppUsersRoute
+  '/oauth/callback': typeof OauthCallbackRoute
   '/_app/': typeof AppIndexRoute
 }
 export interface FileRouteTypes {
@@ -93,28 +111,34 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/register'
+    | '/account'
     | '/login-logs'
     | '/permissions'
     | '/roles'
     | '/users'
+    | '/oauth/callback'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
     | '/register'
+    | '/account'
     | '/login-logs'
     | '/permissions'
     | '/roles'
     | '/users'
+    | '/oauth/callback'
     | '/'
   id:
     | '__root__'
     | '/_app'
     | '/login'
     | '/register'
+    | '/_app/account'
     | '/_app/login-logs'
     | '/_app/permissions'
     | '/_app/roles'
     | '/_app/users'
+    | '/oauth/callback'
     | '/_app/'
   fileRoutesById: FileRoutesById
 }
@@ -122,6 +146,7 @@ export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   LoginRoute: typeof LoginRoute
   RegisterRoute: typeof RegisterRoute
+  OauthCallbackRoute: typeof OauthCallbackRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -154,6 +179,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/account': {
+      id: '/_app/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AppAccountRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/login-logs': {
       id: '/_app/login-logs'
       path: '/login-logs'
@@ -182,10 +214,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppUsersRouteImport
       parentRoute: typeof AppRoute
     }
+    '/oauth/callback': {
+      id: '/oauth/callback'
+      path: '/oauth/callback'
+      fullPath: '/oauth/callback'
+      preLoaderRoute: typeof OauthCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 interface AppRouteChildren {
+  AppAccountRoute: typeof AppAccountRoute
   AppLoginLogsRoute: typeof AppLoginLogsRoute
   AppPermissionsRoute: typeof AppPermissionsRoute
   AppRolesRoute: typeof AppRolesRoute
@@ -194,6 +234,7 @@ interface AppRouteChildren {
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppAccountRoute: AppAccountRoute,
   AppLoginLogsRoute: AppLoginLogsRoute,
   AppPermissionsRoute: AppPermissionsRoute,
   AppRolesRoute: AppRolesRoute,
@@ -207,6 +248,7 @@ const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   LoginRoute: LoginRoute,
   RegisterRoute: RegisterRoute,
+  OauthCallbackRoute: OauthCallbackRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
