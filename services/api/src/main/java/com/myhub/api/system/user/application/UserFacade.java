@@ -43,6 +43,10 @@ public class UserFacade {
 	public record CredentialRecord(Long userId, String credentialHash) {
 	}
 
+	/** 身份原始标识（仅认证 / 绑定模块内部使用，不得直接返回给前端）。 */
+	public record IdentitySecret(Long id, String provider, String providerUid) {
+	}
+
 	/** 创建用户命令（同时写入首个登录身份）。provider 取 password/email/phone/wechat/qq。 */
 	public record CreateUserCommand(String nickname, String provider, String providerUid, String credential,
 			LocalDateTime verifiedAt) {
@@ -154,6 +158,20 @@ public class UserFacade {
 	@Transactional(readOnly = true)
 	public List<IdentityView> listIdentities(Long userId) {
 		return identityRepository.findByUserId(userId).stream().map(UserFacade::toIdentityView).toList();
+	}
+
+	/** 查询属于指定用户的身份原始标识（解绑二次确认等内部场景使用）。 */
+	@Transactional(readOnly = true)
+	public java.util.Optional<IdentitySecret> findIdentityForUser(Long userId, Long identityId) {
+		return identityRepository.findById(identityId)
+			.filter(i -> i.userId().equals(userId))
+			.map(i -> new IdentitySecret(i.id(), i.provider().code(), i.providerUid()));
+	}
+
+	/** 用户是否已绑定某类登录方式（如 email / phone）。 */
+	@Transactional(readOnly = true)
+	public boolean hasProviderIdentity(Long userId, String providerCode) {
+		return identityRepository.findByUserIdAndProvider(userId, parseProvider(providerCode)).isPresent();
 	}
 
 	@Transactional(readOnly = true)

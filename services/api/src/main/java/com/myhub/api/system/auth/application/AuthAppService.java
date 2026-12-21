@@ -203,7 +203,11 @@ public class AuthAppService {
 	public UserView me(Long userId) {
 		UserFacade.UserAccount user = userFacade.findById(userId)
 			.orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHENTICATED));
-		return toUserView(user, sessionAuthenticator.usernameOf(userId));
+		String username = sessionAuthenticator.usernameOf(userId);
+		if (username == null || username.isBlank()) {
+			username = user.nickname();
+		}
+		return toUserView(user, username);
 	}
 
 	/**
@@ -264,6 +268,27 @@ public class AuthAppService {
 		return new UserView(user.id(), username, user.nickname(), user.avatarUrl(), user.status(), permissions);
 	}
 
+	/**
+	 * 扩展渠道（验证码 / OAuth）登录成功后的统一收口：签发令牌、记录最近登录、写登录日志。
+	 */
+	public AuthResult completeLogin(UserFacade.UserAccount user, String loginType, ClientType clientType, String ip,
+			String ua, String detail) {
+		String username = sessionAuthenticator.usernameOf(user.id());
+		if (username == null || username.isBlank()) {
+			username = user.nickname();
+		}
+		TokenPair tokens = tokenService.issue(user.id(), clientType.name(), loginType, ip, ua, user.permVersion());
+		userFacade.recordLoginSuccess(user.id(), LocalDateTime.now(clock));
+		loginLogService.record(user.id(), username, LoginLog.ACTION_LOGIN, loginType, clientType.name(), ip, ua,
+				LoginLog.RESULT_SUCCESS, null, detail);
+		return new AuthResult(tokens, toUserView(user, username));
+	}
+
+	/** 取用户系统用户名（脱敏日志用）。 */
+	public String usernameOf(Long userId) {
+		return sessionAuthenticator.usernameOf(userId);
+	}
+
 	private static String normalizeNickname(String raw, String fallback) {
 		String nickname = raw == null || raw.isBlank() ? fallback : raw.trim();
 		if (nickname.length() > 32) {
@@ -272,7 +297,7 @@ public class AuthAppService {
 		return nickname;
 	}
 
-	private static ClientType parseClientType(String raw) {
+	public static ClientType parseClientType(String raw) {
 		if (raw == null || raw.isBlank()) {
 			return ClientType.WEB;
 		}

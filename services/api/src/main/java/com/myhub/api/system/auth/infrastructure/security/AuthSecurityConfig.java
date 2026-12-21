@@ -44,7 +44,10 @@ public class AuthSecurityConfig {
 				.requestMatchers(HttpMethod.GET, "/api/v1/auth/providers")
 				.permitAll()
 				.requestMatchers(HttpMethod.POST, "/api/v1/auth/register", "/api/v1/auth/login/password",
-						"/api/v1/auth/refresh")
+						"/api/v1/auth/refresh", "/api/v1/auth/code/send", "/api/v1/auth/login/code",
+						"/api/v1/auth/login/oauth/*")
+				.permitAll()
+				.requestMatchers(HttpMethod.GET, "/api/v1/auth/oauth/*/authorize-url")
 				.permitAll()
 				.anyRequest()
 				.authenticated())
