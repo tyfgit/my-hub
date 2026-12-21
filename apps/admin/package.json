@@ -11,8 +11,9 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@my-hub/api-client": "workspace:*",    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist": "^5.3.1",
     "@hookform/resolvers": "^7.0.22",
+    "@my-hub/api-client": "workspace:*",
     "@tanstack/react-query": "^5.108.9",
     "@tanstack/react-router": "^1.171.0",
     "@tanstack/react-table": "^9.3.1",
@@ -31,6 +32,7 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
+    "@tanstack/router-plugin": "^1.170.1",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
@@ -42,4 +44,3 @@
     "vite": "^8.4.3"
   }
 }
-
