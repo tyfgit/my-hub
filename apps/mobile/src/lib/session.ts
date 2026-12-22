@@ -1,8 +1,10 @@
 import { createApiClient, type AuthResponse } from '@my-hub/api-client';
 
+import { clearRefreshToken, loadRefreshToken, saveRefreshToken } from '@/lib/token-storage';
+
 /**
- * 移动端会话：Demo 阶段 accessToken / refreshToken 仅保存在内存（未引入安全存储依赖）；
- * 应用冷启动后需要重新登录，后续接入 expo-secure-store 后可持久化 refreshToken。
+ * 移动端会话：accessToken 只存内存；refreshToken 写入安全存储（Web 回退 localStorage），
+ * 冷启动时通过 restoreSession() 用 refreshToken 换取新的会话。
  */
 const API_BASE = process.env.EXPO_PUBLIC_API_BASE ?? 'http://localhost:8080';
 
@@ -20,11 +22,15 @@ export const session = {
   setTokens(tokens: { accessToken?: string | null; refreshToken?: string | null }) {
     accessToken = tokens.accessToken ?? null;
     refreshToken = tokens.refreshToken ?? refreshToken;
+    if (tokens.refreshToken) {
+      void saveRefreshToken(tokens.refreshToken);
+    }
     notify();
   },
   clear() {
     accessToken = null;
     refreshToken = null;
+    void clearRefreshToken();
     notify();
   },
   subscribe(listener: () => void): () => void {
@@ -62,6 +68,27 @@ export function refreshSession(): Promise<boolean> {
     });
   }
   return refreshPromise;
+}
+
+/** 冷启动恢复会话：读取持久化的 refreshToken 并轮换出新的 accessToken / refreshToken */
+export async function restoreSession(): Promise<AuthResponse | null> {
+  const stored = await loadRefreshToken();
+  if (!stored) return null;
+  refreshToken = stored;
+  try {
+    const result = await api.auth.refresh(stored);
+    const nextAccess = result?.tokens?.accessToken;
+    const nextRefresh = result?.tokens?.refreshToken;
+    if (!nextAccess || !nextRefresh || !result?.user) {
+      session.clear();
+      return null;
+    }
+    session.setTokens({ accessToken: nextAccess, refreshToken: nextRefresh });
+    return result;
+  } catch {
+    session.clear();
+    return null;
+  }
 }
 
 export const api = createApiClient({
