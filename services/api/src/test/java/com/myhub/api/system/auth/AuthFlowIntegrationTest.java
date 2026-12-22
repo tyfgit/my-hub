@@ -88,10 +88,10 @@ class AuthFlowIntegrationTest {
 		String username = "it_flow_" + System.nanoTime() % 100000;
 		String password = "Test12345b";
 
-		// 注册即登录
+		// 注册即登录（201 Created）
 		Reply registered = call("POST", "/api/v1/auth/register",
 				Map.of("username", username, "password", password, "nickname", "集成测试"), null);
-		assertThat(registered.status()).isEqualTo(200);
+		assertThat(registered.status()).isEqualTo(201);
 		assertThat(registered.code()).isEqualTo("0");
 		String firstAccess = registered.data().path("tokens").path("accessToken").asString();
 		assertThat(firstAccess).isNotBlank();
@@ -121,18 +121,21 @@ class AuthFlowIntegrationTest {
 		assertThat(me.code()).isEqualTo("0");
 		assertThat(me.data().path("username").asString()).isEqualTo(username);
 
-		// refresh 轮换：旧 refreshToken 复用应失败
+		// refresh 轮换：旧 refreshToken 复用应失败，旧 accessToken 随之失效
 		Reply refreshed = call("POST", "/api/v1/auth/refresh", Map.of("refreshToken", refresh), null);
 		assertThat(refreshed.code()).isEqualTo("0");
+		String rotatedAccess = refreshed.data().path("tokens").path("accessToken").asString();
 		String rotatedRefresh = refreshed.data().path("tokens").path("refreshToken").asString();
+		assertThat(rotatedAccess).isNotBlank();
 		assertThat(rotatedRefresh).isNotBlank();
+		assertThat(call("GET", "/api/v1/me", null, access).code()).isEqualTo("A0201");
 		Reply reused = call("POST", "/api/v1/auth/refresh", Map.of("refreshToken", refresh), null);
 		assertThat(reused.code()).isNotEqualTo("0");
 
-		// 登出后 accessToken 失效
-		Reply logout = call("POST", "/api/v1/auth/logout", null, access);
+		// 登出后新 accessToken 失效
+		Reply logout = call("POST", "/api/v1/auth/logout", null, rotatedAccess);
 		assertThat(logout.code()).isEqualTo("0");
-		Reply afterLogout = call("GET", "/api/v1/me", null, access);
+		Reply afterLogout = call("GET", "/api/v1/me", null, rotatedAccess);
 		assertThat(afterLogout.status()).isEqualTo(401);
 		assertThat(afterLogout.code()).isEqualTo("A0201");
 	}
