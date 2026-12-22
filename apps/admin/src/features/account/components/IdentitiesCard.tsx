@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CircleAlert, Link2, Mail, MessageSquare, ShieldCheck, Unlink } from 'lucide-react'
 import { toast } from 'sonner'
 import type { IdentityResponse } from '@my-hub/api-client'
@@ -67,6 +67,15 @@ export function IdentitiesCard() {
   const [unbindError, setUnbindError] = useState<string | null>(null)
   const [sendingUnbindCode, setSendingUnbindCode] = useState(false)
 
+  const countdownTimers = useRef<number[]>([])
+  useEffect(() => {
+    const timers = countdownTimers.current
+    return () => {
+      for (const timer of timers) window.clearInterval(timer)
+      timers.length = 0
+    }
+  }, [])
+
   const startCountdown = (setter: React.Dispatch<React.SetStateAction<number>>) => {
     setter(60)
     const timer = window.setInterval(() => {
@@ -78,6 +87,7 @@ export function IdentitiesCard() {
         return value - 1
       })
     }, 1000)
+    countdownTimers.current.push(timer)
   }
 
   const activeBindChannel: CodeChannel = bindChannel && bindChannels.includes(bindChannel)
