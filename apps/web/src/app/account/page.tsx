@@ -30,7 +30,7 @@ function formatDate(value: string | undefined): string {
   return d.toLocaleDateString("zh-CN");
 }
 
-export default function AccountPage() {
+function AccountView() {
   const auth = useAuth();
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -413,4 +413,26 @@ export default function AccountPage() {
       </main>
     </div>
   );
+}
+
+export default function AccountPage() {
+  const auth = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (auth.status === "anonymous") router.replace("/login");
+  }, [auth.status, router]);
+
+  if (auth.status !== "authenticated") {
+    return (
+      <div className="mh-page">
+        <main className="mh-main">
+          <p className="mh-loading">正在恢复登录状态…</p>
+        </main>
+      </div>
+    );
+  }
+
+  // 按会话重建表单状态：退出后重新登录时，不复用上一次残留的输入与报错
+  return <AccountView key={auth.sessionEpoch} />;
 }

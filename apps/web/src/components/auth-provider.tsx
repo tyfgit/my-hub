@@ -15,6 +15,8 @@ export interface CodeLoginInput {
 interface AuthContextValue {
   status: AuthStatus;
   user: UserResponse | null;
+  /** 每次登录/退出递增，用于重置依赖会话的表单状态（如账号设置页） */
+  sessionEpoch: number;
   loginPassword: (input: { username: string; password: string }) => Promise<void>;
   loginByCode: (input: CodeLoginInput) => Promise<void>;
   loginByOAuth: (provider: string, code: string, state: string) => Promise<void>;
@@ -27,6 +29,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<AuthStatus>("restoring");
   const [user, setUser] = useState<UserResponse | null>(null);
+  const [sessionEpoch, setSessionEpoch] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -90,6 +93,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     setUser(nextUser);
     setStatus("authenticated");
+    setSessionEpoch((prev) => prev + 1);
   }, []);
 
   const loginPassword = useCallback(
@@ -134,6 +138,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     session.clear();
     setUser(null);
     setStatus("anonymous");
+    setSessionEpoch((prev) => prev + 1);
   }, []);
 
   const reloadUser = useCallback(async () => {
@@ -142,8 +147,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<AuthContextValue>(
-    () => ({ status, user, loginPassword, loginByCode, loginByOAuth, logout, reloadUser }),
-    [status, user, loginPassword, loginByCode, loginByOAuth, logout, reloadUser],
+    () => ({ status, user, sessionEpoch, loginPassword, loginByCode, loginByOAuth, logout, reloadUser }),
+    [status, user, sessionEpoch, loginPassword, loginByCode, loginByOAuth, logout, reloadUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -17,19 +17,19 @@ function OAuthCallbackInner() {
   useEffect(() => {
     if (startedRef.current) return;
     startedRef.current = true;
-    const code = searchParams.get("code");
-    const state = searchParams.get("state");
-    const pending = readPendingOAuth();
-    clearPendingOAuth();
-    if (!code || !state) {
-      setError("授权回调缺少必要参数，请重新发起登录");
-      return;
-    }
-    if (!pending || pending.state !== state) {
-      setError("授权请求已失效或与当前会话不匹配，请重新发起登录");
-      return;
-    }
     void (async () => {
+      const code = searchParams.get("code");
+      const state = searchParams.get("state");
+      const pending = readPendingOAuth();
+      clearPendingOAuth();
+      if (!code || !state) {
+        setError("授权回调缺少必要参数，请重新发起登录");
+        return;
+      }
+      if (!pending || pending.state !== state) {
+        setError("授权请求已失效或与当前会话不匹配，请重新发起登录");
+        return;
+      }
       try {
         await auth.loginByOAuth(pending.provider, code, state);
         router.replace("/account");
