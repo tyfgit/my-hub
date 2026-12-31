@@ -180,6 +180,7 @@ export function AccountScreen({ user, onLogout }: AccountScreenProps) {
           : undefined,
       );
       setUnbinding(null);
+      setBindHint(null);
       await load();
     } catch (error) {
       setUnbindError(describeAuthError(error));
